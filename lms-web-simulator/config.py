@@ -9,14 +9,23 @@ ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
 TZ = ZoneInfo("Asia/Ho_Chi_Minh")
 HOST = os.getenv("APP_HOST", "127.0.0.1")
-PORT = int(os.getenv("APP_PORT", "5000"))
+
+
+def port(name, default):
+    raw = os.getenv(name, str(default)).strip()
+    if not raw.isascii() or not raw.isdecimal() or len(raw) > 5 or not 1 <= int(raw) <= 65535:
+        raise ValueError(f"{name} phải là số nguyên từ 1 đến 65535.")
+    return int(raw)
+
+
+PORT = port("APP_PORT", 5000)
 PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 MARIA = os.getenv("USE_MARIADB", "false").lower() == "true"
 TARGET = os.getenv("DB_NAME", "lms_simulation")
 SOURCE = os.getenv("DB_SOURCE", "lms_cntt_du_lieu_thay_v2")
 DB = dict(
     host=os.getenv("DB_HOST", "127.0.0.1"),
-    port=int(os.getenv("DB_PORT", "3306")),
+    port=port("DB_PORT", 3306),
     user=os.getenv("DB_USER", ""),
     password=os.getenv("DB_PASSWORD", ""),
     charset="utf8mb4",
