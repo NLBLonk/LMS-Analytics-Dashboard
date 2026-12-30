@@ -402,6 +402,18 @@ def logs():
         if request.args.get(key):
             sql += f" AND {key}=?"
             args.append(request.args[key])
+    dates = {}
+    for key in ("from", "to"):
+        raw = request.args.get(key)
+        if raw:
+            try:
+                dates[key] = date.fromisoformat(raw)
+            except ValueError:
+                return fail("Ngày không hợp lệ. Dùng YYYY-MM-DD.")
+            if dates[key].isoformat() != raw:
+                return fail("Ngày không hợp lệ. Dùng YYYY-MM-DD.")
+    if len(dates) == 2 and dates["from"] > dates["to"]:
+        return fail("Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.")
     for key, op in [("from", ">="), ("to", "<=")]:
         if request.args.get(key):
             sql += " AND ts" + op + "?"
@@ -413,7 +425,10 @@ def logs():
     sort = request.args.get("sort", "id")
     if sort not in ("id", "ts", "kind", "status", "uid"):
         raise ValueError("Cột sắp xếp không hợp lệ.")
-    sql += " ORDER BY " + sort + (" ASC" if request.args.get("asc") == "1" else " DESC")
+    direction = " ASC" if request.args.get("asc") == "1" else " DESC"
+    sql += " ORDER BY " + sort + direction
+    if sort != "id":
+        sql += ", id" + direction
     with transaction() as db:
         if request.args.get("csv"):
             out = io.StringIO()
