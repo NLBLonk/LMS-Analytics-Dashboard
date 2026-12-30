@@ -11,34 +11,32 @@
 
 </div>
 
-## Overview
+## Explore the reports
 
-LMS Analytics Dashboard is an academic team project
-designed to support educational administrators through
-interactive dashboards and data visualization.
+Both [Power BI](./dashboards/LMS-PowerBI.pbix) and [Tableau](./dashboards/LMS-Tableau.twbx) cover eight areas of LMS activity. Start with the system overview, then use the instructor, student and course section pages to examine individual records.
 
-The project combines Power BI, Tableau and a web-based
-LMS simulator to explore student engagement, academic
-performance and learning activities.
+| Page | Analysis |
+|---|---|
+| 01 · Tổng quan | System activity and participation |
+| 02 · Ghi danh | Enrollment across courses |
+| 03 · Bài tập | Assignment submissions and deadlines |
+| 04 · Quiz | Quiz attempts and results |
+| 05 · Điểm số | Academic performance across courses |
+| 06 · Giảng viên | Instructor activity |
+| 07 · Sinh viên | Student activity and results |
+| 08 · Lớp học phần | Enrollment and performance by course section |
 
-## Dashboard Modules
+## Data flow
 
-| Dashboard | Business Questions |
-|-----------|-------------------|
-| System Overview | How actively is the LMS being used? |
-| Enrollment | How are students distributed across courses? |
-| Assignments | How many assignments are submitted on time? |
-| Quizzes | How do students perform on quizzes? |
-| Grades | How does academic performance vary across courses? |
+```mermaid
+flowchart LR
+    A[Python and Flask simulator] -->|Demo mode| B[(SQLite sample data)]
+    A -->|Database mode| C[(MariaDB)]
+    C --> D[Power BI]
+    C --> E[Tableau]
+```
 
-## Technology Stack
-
-| Technology | Purpose |
-|------------|---------|
-| Power BI | Interactive dashboards and data analysis |
-| Tableau | Visual analytics |
-| MySQL | Database management |
-| Python | LMS simulation and data processing |
+Demo mode uses synthetic data on your computer. It does not refresh the BI reports. To refresh a report, configure its database connection separately. Keep credentials in your local environment and remove student identifiers before sharing screenshots.
 
 ## Repository Structure
 
@@ -46,7 +44,7 @@ performance and learning activities.
 |-----------|-------------|
 | [dashboards](./dashboards) | Power BI and Tableau workbooks |
 | [lms-web-simulator](./lms-web-simulator) | Web-based LMS simulation |
-| [screenshots](./screenshots) | Dashboard preview images |
+| [screenshots](./screenshots) | Reserved for dashboard previews |
 | [docs](./docs) | Project documentation |
 
 ## Getting Started
@@ -63,7 +61,22 @@ performance and learning activities.
 2. Open [LMS-Tableau.twbx](./dashboards/LMS-Tableau.twbx).
 3. Explore the interactive dashboards.
 
-### LMS Web Simulator
+### Run the demo on macOS
+
+From the repository root, with Python 3.14 installed, run the following commands in Terminal.
+
+```bash
+cd lms-web-simulator
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+USE_MARIADB=false python -m pytest -q
+USE_MARIADB=false APP_HOST=127.0.0.1 APP_PORT=52843 python app.py
+```
+
+Open [the local demo](http://127.0.0.1:52843/) and press Ctrl+C in Terminal to stop it. The [CI workflow](./.github/workflows/simulator.yml) runs the SQLite tests on pull requests targeting main and pushes to main.
+
+### Windows and database setup
 
 Follow the [installation guide](./lms-web-simulator/README.md)
 to configure and run the simulation environment.
@@ -84,6 +97,6 @@ throughout the development of this project.
 
 ## Academic Information
 
-**Faculty of Information Technology**  
-Dalat University, Vietnam  
+**Faculty of Information Technology**
+Dalat University, Vietnam
 2026
