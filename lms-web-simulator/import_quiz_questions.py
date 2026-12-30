@@ -24,8 +24,13 @@ def layouts(path):
         for row in reader:
             if not row or not row[0].isdigit():
                 continue
-            slots = [int(s) for s in row[5].split(",") if s.strip() and s.strip() != "0"]
-            key = tuple(int(row[i]) for i in (0, 1, 2, 3, 4, 9))
+            if len(row) < 10:
+                raise ValueError(f"CSV thiếu cột ở dòng {reader.line_num}.")
+            try:
+                slots = [int(s) for s in row[5].split(",") if s.strip() and s.strip() != "0"]
+                key = tuple(int(row[i]) for i in (0, 1, 2, 3, 4, 9))
+            except ValueError:
+                raise ValueError(f"Giá trị số không hợp lệ ở dòng {reader.line_num}.") from None
             if not slots or sorted(slots) != list(range(1, len(slots) + 1)) or key in result:
                 raise ValueError(f"Layout thiếu, trùng hoặc không hợp lệ ở dòng {reader.line_num}.")
             result[key] = len(slots)
