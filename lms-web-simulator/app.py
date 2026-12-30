@@ -81,14 +81,14 @@ def verify():
         key = request.headers.get("Idempotency-Key", "")
         if len(key) < 12 or len(key) > 100:
             return fail("Thiếu mã yêu cầu.")
+        if request.json.get("dry") is False and request.json.get("confirm") is not True:
+            return fail("Chưa xác nhận thay đổi dữ liệu.", 403)
         with guard:
             if key in seen:
                 return fail("Yêu cầu đã được tiếp nhận.", 409)
             seen[key] = True
             if len(seen) > 5000:
                 seen.popitem(last=False)
-        if request.json.get("dry") is False and request.json.get("confirm") is not True:
-            return fail("Chưa xác nhận thay đổi dữ liệu.", 403)
 
 
 @app.after_request

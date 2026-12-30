@@ -121,6 +121,13 @@ def test_server_clock_for_each_event(client, mode):
         assert stamps[0] < stamps[-1]
 
 
+def test_confirmation_before_reserving_key(client):
+    key = uuid.uuid4().hex
+    post(client, "data-quality/preview", {"dry": False}, 403, key)
+    post(client, "data-quality/preview", {"dry": False, "confirm": True}, 200, key)
+    post(client, "data-quality/preview", {"dry": False, "confirm": True}, 409, key)
+
+
 def test_protection(client, monkeypatch):
     post(client, "enrollments", {"dry": False}, 403)
     key = uuid.uuid4().hex
