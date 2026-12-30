@@ -125,12 +125,22 @@ def index():
 def defaults():
     if not settings_file.exists():
         return DEFAULTS
-    saved = json.loads(settings_file.read_text(encoding="utf8"))
+    try:
+        saved = json.loads(settings_file.read_text(encoding="utf8"))
+    except (UnicodeError, json.JSONDecodeError):
+        saved = None
+    if not isinstance(saved, dict):
+        logging.warning("Cấu hình không đọc được. Dùng giá trị mặc định.")
+        return DEFAULTS
     weights = saved.get("weights")
     # Older mixed presets cannot be used to start an event run from the dashboard.
     if isinstance(weights, list) and len(weights) == len(engine.EVENTS) and any(weights[len(c.KINDS):]):
         saved.pop("weights")
-    return options(saved)
+    try:
+        return options(saved)
+    except ValueError:
+        logging.warning("Cấu hình không hợp lệ. Dùng giá trị mặc định.")
+        return DEFAULTS
 
 
 @app.get("/api/health")
