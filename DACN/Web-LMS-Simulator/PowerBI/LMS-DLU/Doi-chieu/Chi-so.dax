@@ -1,0 +1,61 @@
+// GhiDanh · Tính một lần mỗi sinh viên. Ưu tiên vai trò giảng viên trên toàn LMS.
+Sinh viên ghi danh =
+CALCULATE(DISTINCTCOUNT('GhiDanh'[MaNguoiDung]), 'GhiDanh'[HocVienHopLe] = 1)
+
+// GhiDanh · Người có ít nhất một lượt giảng dạy.
+Giảng viên =
+CALCULATE(DISTINCTCOUNT('GhiDanh'[MaNguoiDung]), 'GhiDanh'[LaGiangVien] = 1)
+
+// LopHocPhan · Số lớp phân biệt trong danh mục.
+Lớp học phần =
+DISTINCTCOUNT('LopHocPhan'[MaLopHocPhan])
+
+// HoatDong · Bỏ 173 liên kết tổng kết và thủ công của bản nền.
+Hoạt động LMS =
+CALCULATE(COUNTROWS('HoatDong'), NOT ('HoatDong'[LoaiHoatDong] IN { "course", "manual" }))
+
+// NopBai · Chỉ tính bản cuối đã gửi của sinh viên hợp lệ.
+Bản nộp đã gửi =
+CALCULATE(COUNTROWS('NopBai'), 'NopBai'[HocVienHopLe] = 1, 'NopBai'[LaBanMoiNhat] = 1, 'NopBai'[TrangThai] = "submitted" )
+
+// LanLamQuiz · Chỉ tính lượt hoàn thành của sinh viên, bỏ lượt xem thử.
+Lượt Quiz kết thúc =
+CALCULATE(COUNTROWS('LanLamQuiz'), 'LanLamQuiz'[HocVienHopLe] = 1, 'LanLamQuiz'[LaXemThu] = 0, 'LanLamQuiz'[TrangThai] = "finished")
+
+// Ngay · Ngày hoạt động gần nhất của sinh viên trên toàn bộ dữ liệu.
+Ngày tham chiếu =
+VAR Bai = CALCULATE(MAX('NopBai'[NgayCapNhat]), REMOVEFILTERS(), 'NopBai'[HocVienHopLe] = 1, 'NopBai'[LaBanMoiNhat] = 1, 'NopBai'[TrangThai] = "submitted" )
+VAR Thi = CALCULATE(MAX('LanLamQuiz'[NgayBatDau]), REMOVEFILTERS(), 'LanLamQuiz'[HocVienHopLe] = 1, 'LanLamQuiz'[LaXemThu] = 0)
+RETURN IF(ISBLANK(Bai), Thi, IF(ISBLANK(Thi), Bai, MAX(Bai, Thi)))
+
+// Ngay · Mốc dữ liệu của hàng thẻ, theo giờ Việt Nam.
+Nhãn ngày dữ liệu =
+IF(ISBLANK([Ngày tham chiếu]), "Chưa có hoạt động", FORMAT([Ngày tham chiếu], "dd/MM/yyyy"))
+
+// NopBai · Hợp hai tập mã sinh viên theo ngữ cảnh ngày và lớp, không đếm hai lần.
+SV hoạt động =
+VAR Bai = CALCULATETABLE(VALUES('NopBai'[MaNguoiDung]), 'NopBai'[HocVienHopLe] = 1, 'NopBai'[LaBanMoiNhat] = 1, 'NopBai'[TrangThai] = "submitted" )
+VAR Thi = CALCULATETABLE(VALUES('LanLamQuiz'[MaNguoiDung]), 'LanLamQuiz'[HocVienHopLe] = 1, 'LanLamQuiz'[LaXemThu] = 0)
+RETURN COUNTROWS(DISTINCT(UNION(Bai, Thi)))
+
+// NopBai · Chỉ so sánh bài có hạn gốc dương. Nộp đúng giây cuối vẫn đúng hạn.
+Tỷ lệ đúng hạn =
+VAR CoHan = CALCULATE([Bản nộp đã gửi], NOT ISBLANK('NopBai'[ChenhLechHanGiay]))
+VAR DungHan = CALCULATE([Bản nộp đã gửi], NOT ISBLANK('NopBai'[ChenhLechHanGiay]) && 'NopBai'[ChenhLechHanGiay] >= 0)
+RETURN DIVIDE(COALESCE(DungHan,0), CoHan)
+
+// LanLamQuiz · Tử số là lượt hoàn thành, mẫu số gồm cả lượt đang làm hợp lệ.
+Tỷ lệ hoàn thành Quiz =
+DIVIDE(COALESCE([Lượt Quiz kết thúc],0), CALCULATE(COUNTROWS('LanLamQuiz'), 'LanLamQuiz'[HocVienHopLe] = 1, 'LanLamQuiz'[LaXemThu] = 0))
+
+// NopBai · Thời điểm cập nhật có thể muộn hơn lần chấm đầu. Bỏ khoảng âm và dòng chờ.
+Trung vị ngày chấm =
+CALCULATE(MEDIAN('NopBai'[ThoiGianChamNgay]), 'NopBai'[HocVienHopLe] = 1, 'NopBai'[LaBanMoiNhat] = 1, 'NopBai'[TrangThai] = "submitted" )
+
+// Diem · Điểm tổng theo thang 10. Dùng bộ lọc NguonDiem để tách LMS và giả lập.
+Điểm tổng trung bình =
+CALCULATE(AVERAGE('Diem'[DiemQuyDoi10]), 'Diem'[HocVienHopLe]=1, 'Diem'[BiLoaiTru]=0, 'Diem'[AnDiemNguon]=0, 'MucDiem'[AnDiemNguon]=0, 'MucDiem'[LoaiMucDiem]="course", KEEPFILTERS('Diem'[NguonDiem]<>"ChuaCham"))
+
+// GhiDanh · Mỗi cặp sinh viên và lớp chỉ có một dòng ghi danh.
+Lượt ghi danh sinh viên =
+CALCULATE(COUNTROWS('GhiDanh'), 'GhiDanh'[HocVienHopLe] = 1)

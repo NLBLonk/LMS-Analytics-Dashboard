@@ -1,0 +1,99 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/2.0.0/schema.json",
+  "themeCollection": {
+    "customTheme": {
+      "name": "DLU-LMS.json",
+      "reportVersionAtImport": "5.55",
+      "type": "RegisteredResources"
+    }
+  },
+  "resourcePackages": [
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "DLU-LMS.json",
+          "path": "DLU-LMS.json",
+          "type": "CustomTheme"
+        },
+        {
+          "name": "LMS01.png",
+          "path": "LMS01.png",
+          "type": "Image"
+        },
+        {
+          "name": "LMS02.png",
+          "path": "LMS02.png",
+          "type": "Image"
+        },
+        {
+          "name": "LMS03.png",
+          "path": "LMS03.png",
+          "type": "Image"
+        },
+        {
+          "name": "LMS04.png",
+          "path": "LMS04.png",
+          "type": "Image"
+        },
+        {
+          "name": "LMS05.png",
+          "path": "LMS05.png",
+          "type": "Image"
+        },
+        {
+          "name": "LMS06.png",
+          "path": "LMS06.png",
+          "type": "Image"
+        },
+        {
+          "name": "LMS07.png",
+          "path": "LMS07.png",
+          "type": "Image"
+        },
+        {
+          "name": "LMS08.png",
+          "path": "LMS08.png",
+          "type": "Image"
+        },
+        {
+          "name": "LMS09.png",
+          "path": "LMS09.png",
+          "type": "Image"
+        },
+        {
+          "name": "LMS10.png",
+          "path": "LMS10.png",
+          "type": "Image"
+        },
+        {
+          "name": "LMS11.png",
+          "path": "LMS11.png",
+          "type": "Image"
+        },
+        {
+          "name": "LMS12.png",
+          "path": "LMS12.png",
+          "type": "Image"
+        },
+        {
+          "name": "LMS13.png",
+          "path": "LMS13.png",
+          "type": "Image"
+        },
+        {
+          "name": "LMS14.png",
+          "path": "LMS14.png",
+          "type": "Image"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "defaultDrillFilterOtherVisuals": true,
+    "useEnhancedTooltips": true,
+    "useDefaultAggregateDisplayName": true
+  }
+}

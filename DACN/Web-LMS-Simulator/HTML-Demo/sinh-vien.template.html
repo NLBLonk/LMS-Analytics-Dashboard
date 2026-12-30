@@ -1,0 +1,340 @@
+<style>
+#sv{--mut:var(--muted);--line:var(--edge);--s:clamp(14px,1.16vw,32px);--gold:var(--warning);--rust:var(--danger);display:grid;gap:var(--s);padding:var(--s);min-height:calc(100vh - var(--head));align-content:start;background:var(--bg);color:var(--ink);font:1rem/1.43 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+#sv>*{min-width:0}
+#sv :is(article,.s-filters){background:white;border:1px solid var(--line);border-radius:.98rem;padding:1.32rem 1.45rem;min-width:0}
+#sv .s-filters{display:grid;grid-template-columns:13rem minmax(14rem,1.8fr) minmax(13rem,1fr) auto;align-items:end;gap:1rem;padding:1rem 1.22rem}
+#sv label{display:grid;min-width:0;gap:.25rem;font-size:.96rem;color:var(--mut)}
+#sv :is(select,input,.s-btn){min-width:0;height:2.68rem;border:1px solid var(--control-border);border-radius:.55rem;font-size:1rem;background-color:white;color:var(--ink)}
+#sv :is(select,input){width:100%;padding-inline:.75rem}
+#sv .s-btn{padding:0 1rem;background:#f7fbf9;white-space:nowrap}
+#sv .s-btn:hover{background:var(--hover)}
+#sv #sv-export{background:var(--green);color:white;font-weight:600;border:none}
+#sv #sv-export:hover{background:var(--dark)}
+#sv button:disabled{cursor:default;opacity:.45}
+#sv h2{font-size:1.25rem;line-height:1.35;color:var(--ink)}
+#sv p,#sv .s-foot{color:var(--mut);margin-top:.3rem}
+#sv .s-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s)}
+#sv .s-cards article{padding:1rem 1.15rem}
+#sv .s-cards h2{font-size:1.04rem;font-weight:400;color:var(--mut)}
+#sv .s-cards strong{display:block;font-size:2.25rem;line-height:1.27;letter-spacing:-.02em;margin:.15rem 0}
+#sv .s-cards p{margin:0;font-size:.94rem}
+#sv .s-keys,#sv .s-head,#sv .s-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem 1rem}
+#sv .s-keys{justify-content:flex-start;gap:.6rem 1.25rem;margin:1rem 0 .8rem;font-size:.96rem}
+#sv .s-keys span{display:inline-flex;align-items:center;gap:.4rem}
+#sv .s-keys i{width:.8rem;height:.8rem;border-radius:.18rem;background:var(--tone)}
+#sv .s-line{display:grid;align-items:center;grid-template-columns:10rem 1fr 7rem;gap:1rem;padding:.36rem 0}
+#sv .s-person{grid-template-columns:10rem minmax(10rem,1fr) 12rem 11rem}
+#sv .s-line>span:last-child{text-align:right;color:var(--mut);font-size:.94rem}
+#sv .s-band{display:flex;overflow:hidden;height:2rem;border-radius:.34rem;background:var(--bg);min-width:0}
+#sv .s-band i{display:grid;place-items:center;background:var(--tone);container-type:inline-size;white-space:nowrap;overflow:hidden;font:600 .93rem "Segoe UI",Arial,sans-serif}
+#sv .s-band .dark{color:white}
+@container(max-width:2.65rem){#sv .s-band i span{display:none}}
+#sv .s-label{font-weight:600;justify-self:start;border-radius:1rem;padding:.18rem .75rem;font-size:.93rem;background:var(--tone);color:var(--ink)}
+#sv .s-label.dark{color:white}
+#sv .s-none{grid-column:2/-1;color:var(--mut)}
+#sv .s-note{margin-top:.85rem;font-size:.94rem}
+#sv .s-scroll{max-height:33rem;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--neutral) var(--bg);scroll-padding-top:3rem;margin-top:.65rem}
+#sv table{min-width:72rem;font-size:.96rem;border-collapse:separate;border-spacing:0;width:100%}
+#sv :is(th,td){text-align:right;padding:.6rem .5rem;white-space:nowrap;border-bottom:1px solid var(--rule);height:3.7rem}
+#sv th{position:sticky;top:0;z-index:1;background:white;color:var(--mut);font-weight:600;height:2.6rem}
+#sv :is(td,th):is(:first-child,:nth-child(2),:nth-child(n+8)){text-align:left}
+#sv :is(td,th):first-child{padding-left:0}
+#sv td:is(:nth-child(2),:last-child){white-space:normal;width:21%;overflow-wrap:anywhere}
+#sv td:last-child{width:20%}
+#sv td button,#sv #sv-clear{font-weight:600;color:var(--green)}
+#sv button[data-uid]:hover,#sv #sv-clear:hover{text-decoration:underline}
+#sv tbody tr:hover td{background:#f7fbf9}
+#sv .s-alert{color:var(--rust)}
+#sv .s-ok{color:var(--green)}
+#sv .s-spark{display:flex;align-items:end;gap:2px;height:1.65rem;width:9rem}
+#sv .s-spark i{flex:1;background:var(--green);min-height:2px;border-radius:1px}
+#sv .s-spark i.zero{background:var(--line)}
+#sv .s-empty{text-align:center;padding:1.6rem .25rem;color:var(--mut)}
+#sv .s-foot{font-size:.92rem;margin-top:0}
+@media(max-width:1150px){
+ #sv .s-cards{grid-template-columns:repeat(6,1fr)}
+ #sv .s-cards article{grid-column:span 2}
+ #sv .s-cards article:nth-child(n+4){grid-column:span 3}
+ #sv .s-line{gap:.6rem}
+}
+@media(max-width:920px){
+ #sv .s-filters{grid-template-columns:1fr 1fr}
+ #sv .s-person{grid-template-columns:1fr auto}
+ #sv .s-person .s-band{grid-row:2;grid-column:1/-1}
+ #sv .s-person>span:last-child{grid-column:1/-1;text-align:left}
+ #sv .s-person .s-label{justify-self:end}
+ #sv .s-none{grid-column:1/-1}
+}
+@media(max-width:640px){
+ #sv{padding:.8rem;gap:.8rem;--s:.75rem}
+ #sv :is(article,.s-filters),#sv .s-cards article{padding:.88rem}
+ #sv .s-filters{grid-template-columns:1.2fr 1fr;gap:.65rem}
+ #sv .s-filters label:nth-child(2){grid-row:2;grid-column:1/-1}
+ #sv-reset{grid-column:1/-1}
+ #sv .s-cards{grid-template-columns:1fr 1fr}
+ #sv .s-cards article:nth-child(n){grid-column:span 1}
+ #sv .s-cards article:last-child{grid-column:1/-1}
+ #sv .s-cards strong{font-size:1.9rem}
+ #sv .s-cards h2{font-size:1rem}
+ #sv .s-cards p{font-size:.88rem}
+ #sv .s-line{grid-template-columns:1fr auto;gap:.35rem;padding:.55rem 0}
+ #sv .s-line .s-band{grid-row:2;grid-column:1/-1}
+ #sv .s-keys{gap:.55rem .8rem}
+ #sv .s-label{font-size:.88rem}
+}
+</style>
+<main id="sv" hidden aria-label="Sinh viên">
+ <section class="s-filters" aria-label="Bộ lọc sinh viên">
+  <label>Học kỳ<select id="sv-term"></select></label>
+  <label>Lớp học phần<select id="sv-class"></select></label>
+  <label>Sinh viên<input type="search" id="sv-user" placeholder="Tất cả · Nhập mã SV" list="sv-codes" autocomplete="off"></label>
+  <datalist id="sv-codes"></datalist>
+  <button class="s-btn" id="sv-reset">Đặt lại bộ lọc</button>
+ </section>
+ <section class="s-cards" aria-label="Chỉ số sinh viên" id="sv-cards"></section>
+ <article id="sv-chart" aria-live="polite"></article>
+ <article>
+  <div class="s-head"><div><h2 id="sv-title"></h2><p id="sv-caption"></p></div><button class="s-btn" id="sv-export">Tải CSV</button></div>
+  <div class="s-scroll" id="sv-scroll" tabindex="0" aria-labelledby="sv-title">
+   <table aria-labelledby="sv-title">
+    <thead><tr><th>Mã SV</th><th>Lớp</th><th>Phải nộp</th><th>Đã nộp</th><th>Trễ</th><th>Bỏ liên tiếp</th><th>Điểm</th><th>Gần nhất</th><th>13 tuần</th><th>Lý do</th></tr></thead>
+    <tbody id="sv-rows"></tbody>
+   </table>
+   <div class="s-empty" id="sv-empty" hidden></div>
+  </div>
+  <p class="s-note">Gần nhất là ngày nộp bài hoặc bắt đầu quiz, đã loại quiz điểm danh. Dữ liệu này không cho biết sinh viên có đăng nhập hay không.</p>
+ </article>
+ <div class="s-foot"><span id="sv-source"></span><span>Điểm tổng hiện tại theo thang 10 · Dấu — là chưa có dữ liệu</span></div>
+</main>
+<script id="students-data" type="application/json">%%STUDENTS%%</script>
+<script>
+function initStudents({classes,terms,termName,cmp,any,sum,dec,pct}){
+ const el=id=>$('#sv-'+id);
+ const term=el('term'),course=el('class'),user=el('user'),scroll=el('scroll');
+ const byClass=new Map(classes.map(c=>[c.id,c]));
+ const rows=JSON.parse($('#students-data').textContent).map(([u,c,need,done,late,streak,score,last,weeks,sent,quiz])=>
+  ({u,c,k:byClass.get(c).term,need,done,late,streak,score,last,weeks,sent,quiz}));
+ const code=u=>'SV '+String(u).padStart(4,'0');
+ const colors=['green','chart-light','gold','rust'], labels=['Đều đặn','Trễ hoặc thiếu bài','Hay bỏ bài','Chưa nộp bài nào'];
+ const low=r=>r.score!=null&&r.score<5;
+ const group=r=>!r.need?-1:!r.done?3:r.done*2<r.need?2:(r.done-r.late)*5>=4*r.need?0:1;
+ const rate=(n,d)=>pct(n,d).replace(',0%','%');
+ const dateOf=i=>new Date(Date.parse(data.last)-i*86400000).toISOString().slice(0,10);
+ const weekNames=Array.from({length:13},(_,i)=>day(dateOf(90-i*7))+' – '+day(dateOf(84-i*7)));
+ el('source').textContent='lms_simulation · Đến '+day(data.last)+' · Giờ Việt Nam';
+ fill(term,[any,...terms.slice().reverse().map(t=>[t,termName(t)])]);
+ function aggregate(list){
+   const result=new Map();
+   for(const r of list){
+     if(!result.has(r.u))result.set(r.u,{need:0,done:0,late:0,sent:0,quiz:0,below:0});
+     const s=result.get(r.u);
+     for(const field of ['need','done','late','sent','quiz'])s[field]+=r[field];
+     if(low(r))s.below++;
+   }
+   return [...result.values()];
+ }
+ function card(name,value,note,tone=''){
+   return '<article><h2>'+name+'</h2><strong>'+esc(value)+'</strong><p class="'+tone+'">'+note+'</p></article>';
+ }
+ const missing=a=>a.filter(s=>s.need-s.done>=3).length;
+ function cards(list,single){
+   const people=aggregate(list), scoped=people.filter(s=>s.need);
+   const avg=rate(sum(scoped,s=>(s.done-s.late)/s.need),scoped.length);
+   const s=people[0];
+   if(single&&s){
+     return card('Lớp đã ghi danh',fmt(list.length),'Của '+code(list[0].u))+
+       card('Bài chưa nộp',fmt(s.need-s.done),'Trong '+fmt(s.need)+' bài đến hạn',s.need-s.done>=3?'s-alert':'')+
+       card('Lớp có điểm dưới 5',fmt(s.below),fmt(list.filter(r=>r.score!=null).length)+' lớp có điểm tổng',s.below?'s-alert':'')+
+       card('Đã nộp trong số đến hạn',fmt(s.done),fmt(s.sent)+' bài đã gửi tổng cộng · '+fmt(s.quiz)+' lượt quiz')+
+       card('Tỷ lệ nộp đúng hạn',avg,fmt(s.done-s.late)+' / '+fmt(s.need)+' bài đến hạn');
+   }
+   const missed=missing(people),prev=terms[terms.indexOf(term.value)-1];
+   let note='Mỗi SV tính một lần',tone='';
+   if(prev&&course.value==='*'&&people.length){
+     const delta=missed-missing(aggregate(rows.filter(r=>r.k===prev)));
+     note=(delta>0?'+':'')+fmt(delta)+' so với '+termName(prev);
+     tone=delta>0?'s-alert':delta<0?'s-ok':'';
+   }
+   return card('Số sinh viên',fmt(people.length),'Không tính tài khoản giảng viên')+
+    card('Bỏ từ 3 bài trở lên',fmt(missed),note,tone)+
+    card('Điểm tổng hiện tại dưới 5',fmt(people.filter(s=>s.below).length),'Ở ít nhất một lớp')+
+    card('Chưa có bài nộp hay quiz',fmt(people.filter(s=>!s.sent&&!s.quiz).length),'Đã ghi danh ít nhất 1 lớp')+
+    card('Tỷ lệ nộp đúng hạn',avg,'Trung bình của '+fmt(scoped.length)+' SV có bài đến hạn');
+ }
+ const style=i=>'style="--tone:var(--'+colors[i]+')"';
+ const dark=i=>i===0||i===3?'dark':'';
+ function band(counts,keys,unit){
+   const total=sum(counts,n=>n);
+   const detail=counts.map((n,i)=>keys[i]+' · '+fmt(n)+' '+unit+' ('+rate(n,total)+')').join('\n');
+   return '<div class="s-band" tabindex="0" role="img" aria-label="'+esc(detail)+'" data-stip="'+esc(detail)+'">'+counts.map((n,i)=>{
+     if(!n)return '';
+     return '<i class="'+dark(i)+'" style="--tone:var(--'+colors[i]+');width:'+100*n/total+'%"><span>'+
+       (unit==='SV'?Math.round(100*n/total)+'%':fmt(n))+'</span></i>';
+   }).join('')+'</div>';
+ }
+ function chart(list,single){
+   const keys=single?['Đúng hạn','Nộp trễ','Chưa nộp']:labels;
+   const title=single?'Thói quen nộp bài · '+code(list[0].u):'Sinh viên chia theo thói quen nộp bài';
+   const clear=single?'<button id="sv-clear">Xem tất cả sinh viên</button>':'';
+   const intro=single?'Mỗi thanh là số bài phải nộp của sinh viên trong một học kỳ. Số trên thanh là số bài.':
+     'Đều đặn khi nộp đúng hạn từ 80% số bài phải nộp. Hay bỏ bài khi nộp dưới 50%. Mỗi sinh viên được tính một lần trong mỗi học kỳ.';
+   let html='<div class="s-head"><h2>'+title+'</h2>'+clear+'</div><p>'+intro+'</p><div class="s-keys">'+keys.map((k,i)=>
+     '<span><i '+style(i)+'></i>'+k+'</span>').join('')+'</div>';
+   const trend=[];
+   let skipped=0;
+   for(const k of terms){
+     const people=aggregate(list.filter(r=>r.k===k));
+     if(!people.length)continue;
+     html+='<div class="s-line'+(single?' s-person':'')+'"><span>'+termName(k)+'</span>';
+     const scored=people.filter(r=>r.need);
+     skipped+=people.length-scored.length;
+     if(!scored.length)html+='<span class="s-none">Chưa có bài đến hạn</span>';
+     else if(single){
+       const s=scored[0],i=group(s);
+       const counts=[s.done-s.late,s.late,s.need-s.done];
+       const status=i!==1?labels[i]:!s.late?'Thiếu bài':s.done<s.need?'Trễ và thiếu bài':'Hay trễ';
+       html+=band(counts,keys,'bài')+'<span class="s-label '+dark(i)+'" '+style(i)+'>'+status+'</span>'+
+       '<span>'+counts[0]+' đúng hạn · '+counts[1]+' trễ<br>'+counts[2]+' thiếu / '+s.need+' bài</span>';
+     }else{
+       const counts=[0,0,0,0];
+       for(const s of scored)counts[group(s)]++;
+       trend.push({k,n:counts[2],total:scored.length});
+       html+=band(counts,keys,'SV')+'<span>'+fmt(scored.length)+' SV</span>';
+     }
+     html+='</div>';
+   }
+   let note='';
+   if(single)note='Đều đặn khi đúng hạn từ 80%. Hay bỏ bài khi nộp dưới 50%. Các kỳ chưa có bài đến hạn được để riêng.';
+   else{
+     if(trend.length>1){
+       const a=trend[0],b=trend.at(-1);
+       note='Nhóm hay bỏ bài chiếm '+rate(a.n,a.total)+' ở '+termName(a.k)+' và '+rate(b.n,b.total)+' ở '+termName(b.k)+'. ';
+     }
+     if(skipped)note+='Đã loại '+fmt(skipped)+' lượt sinh viên theo học kỳ chưa có bài đến hạn. ';
+     note+='Chọn mã SV trong bảng để xem từng học kỳ.';
+   }
+   return html+'<p class="s-note">'+esc(note)+'</p>';
+ }
+ function reason(r){
+   const warnings=[];
+   if(r.need&&!r.done)warnings.push('Chưa nộp bài nào đến hạn');
+   else if(r.done*2<r.need)warnings.push('Nộp dưới 50%');
+   if(r.streak>=3)warnings.push('Bỏ '+r.streak+' bài liên tiếp');
+   else if(r.need-r.done>=3)warnings.push('Thiếu '+(r.need-r.done)+' bài');
+   if(low(r))warnings.push('Điểm dưới 5');
+   if(r.late*2>r.done)warnings.push('Nộp trễ '+r.late+' trên '+r.done+' bài');
+   return warnings.join(' · ');
+ }
+ function spark(weeks){
+   const max=Math.max(1,...weeks);
+   return '<div class="s-spark" aria-label="'+weeks.join(', ')+'">'+weeks.map((n,i)=>
+     '<i class="'+(n?'':'zero')+'" data-stip="'+weekNames[i]+' · '+n+' bài" style="height:'+n*100/max+'%"></i>').join('')+'</div>';
+ }
+ function grade(r){
+   return r.score==null?'—':(r.score<5&&dec(r.score)==='5,0'?'<5':dec(r.score));
+ }
+ function row(r){
+   return '<tr><td><button data-uid="'+r.u+'">'+code(r.u)+'</button></td><td>'+esc(byClass.get(r.c).name)+'</td>'+
+    '<td>'+r.need+'</td><td>'+r.done+'</td><td>'+r.late+'</td><td class="'+(r.streak>=3?'s-alert':'')+'"><b>'+r.streak+'</b></td>'+
+    '<td class="'+(low(r)?'s-alert':'')+'"><b>'+esc(grade(r))+'</b></td><td>'+(r.last?day(r.last):'Chưa có')+'</td>'+
+    '<td>'+spark(r.weeks)+'</td><td class="'+(r.reason?'s-alert':'s-ok')+'">'+(r.reason||'Chưa có cảnh báo')+'</td></tr>';
+ }
+ let results=[],shown=0;
+ function append(){
+   const batch=results.slice(shown,shown+60);
+   el('rows').insertAdjacentHTML('beforeend',batch.map(row).join(''));
+   shown+=batch.length;
+ }
+ scroll.onscroll=()=>{
+   hideTip();
+   if(shown<results.length&&scroll.scrollTop+scroll.clientHeight>=scroll.scrollHeight-360)append();
+ };
+ function table(list,single){
+   results=list.map(r=>({...r,reason:reason(r)})).filter(r=>single||r.reason);
+   if(single)results.sort((a,b)=>cmp(a.k,b.k)||a.c-b.c);
+   else results.sort((a,b)=>b.streak-a.streak||(b.need-b.done)-(a.need-a.done)||a.u-b.u||a.c-b.c);
+   el('title').textContent=single?'Chi tiết theo lớp · '+code(list[0].u):'Danh sách sinh viên cần hỗ trợ';
+   el('caption').textContent=fmt(results.length)+' dòng · '+(single?'Mỗi dòng là một lớp. ':'Chọn mã SV để xem riêng. ')+'Cột “13 tuần” cho biết số bài nộp mỗi tuần đến '+day(data.last)+'.';
+   el('empty').hidden=!!results.length;
+   el('empty').textContent=list.length?'Không có cảnh báo trong phạm vi đã chọn.':'Không có dữ liệu phù hợp.';
+   el('export').disabled=!results.length;
+   el('rows').replaceChildren();
+   shown=0;
+   scroll.scrollTo(0,0);
+   append();
+ }
+ el('export').onclick=()=>{
+   const quote=v=>'"'+String(v).replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"';
+   const csv=[['Mã SV','Lớp','Học kỳ','Phải nộp','Đã nộp','Trễ','Bỏ liên tiếp','Điểm','Gần nhất',...weekNames,'Lý do'],
+     ...results.map(r=>[code(r.u),byClass.get(r.c).name,termName(r.k),r.need,r.done,r.late,r.streak,r.score??'',r.last,...r.weeks,r.reason||'Chưa có cảnh báo'])];
+   const link=document.createElement('a');
+   link.href=URL.createObjectURL(new Blob(['\uFEFF'+csv.map(line=>line.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+   link.download='Sinh-vien-LMS.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500);
+ };
+ let codes=[],scope=[];
+ function updateScope(){
+   const courses=classes.filter(c=>c.size&&(term.value==='*'||c.term===term.value));
+   fill(course,[any,...courses.map(c=>[c.id,c.name]).sort((a,b)=>cmp(a[1],b[1]))],course.value);
+   scope=rows.filter(r=>(term.value==='*'||r.k===term.value)&&(course.value==='*'||r.c===+course.value));
+   codes=[...new Set(scope.map(r=>r.u))].sort((a,b)=>a-b);
+   render();
+ }
+ function render(){
+   hideTip();
+   const query=user.value.trim(),num=query.replace(/^sv\s*/i,'').replace(/^0+(?=\d)/,'');
+   const suggestions=codes.filter(u=>String(u).startsWith(num));
+   el('codes').replaceChildren(...suggestions.map(u=>new Option(code(u),code(u))));
+   const single=!!query;
+   const list=single?scope.filter(r=>String(r.u)===num):scope;
+   el('cards').hidden=!list.length;
+   el('cards').innerHTML=list.length?cards(list,single):'';
+   el('chart').innerHTML=list.length?chart(list,single):'<div class="s-head"><h2>Không tìm thấy sinh viên trong phạm vi đã chọn</h2><button id="sv-clear">Xem tất cả sinh viên</button></div><p>Nhập đủ mã SV hoặc kiểm tra lại học kỳ và lớp học phần.</p>';
+   table(list,single&&list.length>0);
+ }
+ user.oninput=render;
+ term.onchange=course.onchange=updateScope;
+ el('reset').onclick=()=>{term.value=course.value='*';user.value='';updateScope()};
+ el('rows').onclick=e=>{
+   const b=e.target.closest('[data-uid]');
+   if(b){user.value=code(b.dataset.uid);render();window.scrollTo(0,0);user.focus({preventScroll:true});user.select()}
+ };
+ el('chart').onclick=e=>{if(e.target.id==='sv-clear'){user.value='';render()}};
+ const root=$('#sv');
+ root.onpointermove=e=>{
+   const t=e.target.closest('[data-stip]');
+   if(t)tooltip(e.clientX,e.clientY,t.dataset.stip);else hideTip();
+ };
+ root.onpointerleave=root.onfocusout=hideTip;
+ root.onfocusin=e=>{
+   const t=e.target.closest('[data-stip]');
+   if(t){const box=t.getBoundingClientRect();tooltip(box.left,box.bottom,t.dataset.stip)}
+ };
+ function help(){
+   openInfo('Cách tính · Sinh viên',infoTable([
+    ['Phạm vi','Mỗi mã LMS chỉ tính một lần. Loại tài khoản có vai trò giảng viên ở bất kỳ lớp nào.'],
+    ['Bài phải nộp','Bài có hạn gốc từ lúc ghi danh đến hết '+day(data.last)+'. Chỉ tính bản mới nhất ở trạng thái đã gửi.'],
+    ['Thói quen','Gộp tất cả lớp trong từng học kỳ. Chưa gửi bài đến hạn nào được xếp riêng. Nộp dưới 50% là hay bỏ bài. Đúng hạn từ 80% là đều đặn. Nhóm còn lại được tách theo bài trễ và bài thiếu khi xem cá nhân.'],
+    ['Tỷ lệ đúng hạn','Chia số đúng hạn cho số phải nộp của từng người rồi lấy trung bình, bỏ qua người không có bài đến hạn.'],
+    ['Bỏ từ 3 bài','Cộng bài thiếu của mỗi sinh viên trong phạm vi lọc. Khi chọn một học kỳ và tất cả lớp, so với kỳ liền trước có trong dữ liệu.'],
+    ['Chưa có hoạt động','Không có bài đã gửi, kể cả bài không có hạn, và không bắt đầu quiz nào ngoài điểm danh và lượt xem thử.'],
+    ['Cần hỗ trợ','Theo từng lớp khi thiếu ít nhất 3 bài, nộp dưới 50%, trễ hơn một nửa số bài đã gửi hoặc có điểm tổng dưới 5. Điểm trống không được tính là 0.'],
+    ['Bỏ liên tiếp','Đếm ngược từ hạn gần nhất đến bài đã nộp đầu tiên, sắp theo hạn rồi mã bài.'],
+    ['13 tuần','Số bài đã gửi trong từng khoảng 7 ngày, từ trái sang phải. Cột cuối kết thúc ngày '+day(data.last)+'. Mỗi dòng có thang riêng.']
+   ]));
+ }
+ let requestedClass=null;
+ function showClass(id){
+   requestedClass=id;
+   location.hash='#sinh-vien';
+ }
+ function show(){
+   if(requestedClass===null){updateScope();return}
+   term.value='*';user.value='';
+   fill(course,[[requestedClass,byClass.get(requestedClass).name]],String(requestedClass));
+   requestedClass=null;
+   updateScope();
+   requestAnimationFrame(()=>el('title').scrollIntoView({block:'center'}));
+ }
+ return {render:show,help,rows,reason,showClass};
+}
+</script>

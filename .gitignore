@@ -1,0 +1,17 @@
+.DS_Store
+.env
+.venv/
+__pycache__/
+*.pyc
+*.log
+*.sqlite*
+.pytest_cache/
+.ruff_cache/
+.scratch/
+runtime/
+logs/
+settings.json
+*.ibd
+*.frm
+*.sql.gz
+dlu_user*.csv

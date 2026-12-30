@@ -1,0 +1,654 @@
+<style>
+#qz{--quiet:var(--muted);--orange:var(--warning);--rust:var(--danger);--space:clamp(14px,1.16vw,32px);padding:var(--space);color:var(--ink);background:var(--bg);min-height:calc(100vh - var(--head));font:1rem/1.42 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;display:grid;align-content:start;grid-template-columns:minmax(0,1fr);gap:var(--space)}
+#qz :is(article,.q-controls){border:1px solid var(--edge);background:white;border-radius:.96rem;padding:1.3rem 1.45rem;min-width:0}
+#qz .q-controls{display:grid;grid-template-columns:11.7rem minmax(9rem,1fr) 8.65rem 12.85rem 8.35rem auto;gap:.95rem;align-items:end;padding:1rem 1.22rem}
+#qz label{display:grid;gap:.25rem;min-width:0;font-size:.96rem;color:var(--quiet)}
+#qz :is(input,select,.q-btn){color:var(--ink);height:2.7rem;border:1px solid var(--control-border);border-radius:.55rem;background-color:white;font:inherit;min-width:0}
+#qz :is(input,select){width:100%;font-size:1rem}
+#qz .q-btn{padding:0 .95rem;background:#f7fbf9;font-weight:500}
+#qz button:hover,#qz select:hover{background-color:var(--hover);color:var(--dark)}
+#qz button:disabled{opacity:.45;cursor:default}
+#qz h2{font-weight:700;font-size:1.25rem;line-height:1.34;color:var(--ink)}
+#qz p{color:var(--quiet);margin:.25rem 0 .9rem}
+#qz .q-head,#qz .q-foot,#qz .q-pages,#qz .q-key{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.7rem}
+#qz-monitor{scroll-margin-top:calc(var(--head) + .75rem)}
+#qz .q-switch{display:flex;padding:.27rem;background:var(--track-bg);border-radius:.65rem;gap:.1rem}
+#qz .q-switch button{padding:.47rem .88rem;color:var(--ink);font-size:.94rem;font-weight:600}
+#qz .q-switch button[aria-pressed=true]{background:var(--green);color:white;box-shadow:0 1px 3px #103f3118}
+#qz .q-content{display:grid;grid-template-columns:minmax(0,2.22fr) minmax(19.5rem,1fr);gap:1.65rem;align-items:stretch;margin-top:1rem}
+#qz .q-key{justify-content:start;color:var(--ink);gap:.6rem 1.25rem;font-size:.92rem}
+#qz .q-key span{display:inline-flex;align-items:center;gap:.42rem}
+#qz .q-key i{width:.74rem;height:.74rem;display:inline-block;border-radius:50%;background:var(--green)}
+#qz .q-key i.hot{background:var(--orange)}
+#qz .q-key button{margin-left:auto;color:var(--green);font-weight:600;padding:.22rem .42rem}
+#qz .q-frame{position:relative;margin:1.5rem 1rem 3.1rem 2.55rem;height:clamp(15rem,16vw,23rem);border:solid var(--control-border);border-width:0 0 1px 1px;color:var(--quiet);font-size:.93rem}
+#qz .q-frame::before{content:"";position:absolute;top:50%;inset-inline:0;border-top:1px solid var(--edge)}
+#qz .q-zone{position:absolute;left:0;top:0;background:#fff3de;width:8.33333%;height:20%}
+#qz .q-y{position:absolute;right:calc(100% + 1rem);transform:translateY(50%)}
+#qz .q-x{position:absolute;top:calc(100% + .8rem);transform:translateX(-50%);white-space:nowrap}
+#qz .q-x.first{transform:none}#qz .q-x.last{transform:translateX(-100%)}
+#qz .q-dot{position:absolute;width:1.03rem;height:1.03rem;border-radius:50%;background:color-mix(in srgb,var(--green) 83%,transparent);border:1px solid #ffffffbd;transform:translate(-50%,50%);touch-action:manipulation}
+#qz .q-dot.hot{background:color-mix(in srgb,var(--warning) 90%,transparent)}
+#qz .q-dot:hover,#qz .q-dot:focus-visible,#qz .q-dot.chosen{z-index:1;background:var(--dark);outline:2px solid var(--dark);outline-offset:2px}
+#qz .q-dot.hot:is(:hover,:focus-visible,.chosen){background:var(--warning);outline-color:#ad5913}
+#qz .q-note{font-size:.94rem;margin:.95rem 0 0}
+#qz .q-detail{border-radius:.78rem;border:1px solid var(--edge);background:#f7fbf9;padding:1.15rem 1.2rem;min-width:0}
+#qz .q-detail .q-head{color:var(--quiet);font-size:.91rem}
+#qz .q-detail h3{font-size:1.1rem;line-height:1.34;margin:.68rem 0 .3rem;overflow-wrap:anywhere}
+#qz .q-detail p{font-size:.92rem;margin-bottom:.68rem;overflow-wrap:anywhere}
+#qz .q-detail dl{margin:.6rem 0;display:grid;gap:.42rem;font-size:.94rem}
+#qz .q-detail dl div{display:flex;justify-content:space-between;gap:.7rem;align-items:baseline;border-top:1px solid var(--edge);padding-top:.46rem}
+#qz .q-detail dt{color:var(--quiet)}
+#qz .q-detail dd{margin:0;font-weight:600;text-align:right}
+#qz .q-step{display:flex;gap:.4rem}
+#qz .q-step button{border:1px solid var(--control-border);background:#fff;width:2.1rem;height:1.95rem;font-size:1.18rem}
+#qz .q-badges{display:flex;flex-wrap:wrap;gap:.34rem}
+#qz .q-badge{background:#fff3dd;color:#8b4d03;padding:.16rem .65rem;font-size:.9rem;font-weight:600;border-radius:1.1rem;display:inline-block}
+#qz .q-badge.severe{color:var(--danger);background:#ffe6db}
+#qz .q-badge.plain{color:var(--ink);background:var(--hover)}
+#qz .q-empty{padding:3.2rem 1rem;color:var(--quiet);background:#f7fbf9;border-radius:.65rem;text-align:center}
+#qz .q-rank{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.3fr) 5.3rem;align-items:center;gap:.8rem;text-align:left;width:100%;padding:.5rem .55rem;color:var(--ink)}
+#qz .q-rank.titles{font-weight:600;color:var(--quiet);font-size:.95rem}
+#qz .q-rank.chosen{background:var(--hover)}
+#qz .q-rank>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#qz .q-rank>span:last-child{text-align:right}
+#qz small{font-size:.88rem;color:var(--quiet);display:block}
+#qz .q-rank-list{max-height:22.85rem;overflow:auto;scrollbar-width:thin}
+#qz .q-bar{display:flex;gap:.53rem;align-items:center;padding-right:3.8rem;white-space:nowrap}
+#qz .q-bar i{background:var(--green);display:block;height:1.1rem;border-radius:.26rem;flex:none}
+#qz .q-bar i.hot{background:var(--warning)}
+#qz .q-tools{display:grid;grid-template-columns:minmax(11rem,16rem) 15rem;gap:.7rem}
+#qz .q-scroll{overflow:auto;scrollbar-width:thin}
+#qz .q-key .q-threshold{display:flex;align-items:center;gap:.5rem;font-size:.92rem}
+#qz .q-key .q-threshold select{height:2.32rem;font:inherit;font-weight:600;color:#914a05;background-color:#fffbf3;border-color:#efd1a8;width:auto}
+#qz .q-detail .q-speed{color:var(--green);font-weight:700}
+#qz table{min-width:79rem;table-layout:fixed;font-size:1rem}
+#qz :is(td,th){padding:.69rem .45rem;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+#qz th{color:var(--quiet);font-size:.94rem;font-weight:600}
+#qz :is(td,th):first-child{width:18%;padding-left:0}
+#qz :is(td,th):nth-child(2){width:17%}
+#qz :is(td,th):nth-child(n+3):nth-child(-n+8){text-align:right;width:7%}
+#qz :is(td,th):nth-child(6){width:11%}
+#qz :is(td,th):last-child{padding-left:.95rem;padding-right:0}
+#qz .q-name{font-weight:600;text-align:left;overflow-wrap:anywhere}
+#qz tr:hover td,#qz tr.chosen td{background:#f7fbf9}
+#qz .q-foot{font-size:.9rem;color:var(--quiet)}
+#qz .q-pages{justify-content:end;margin-top:1rem;color:var(--quiet)}
+#qz .q-pages .q-btn{height:2.3rem}
+#qz-count{margin-right:auto}
+#qz .q-swipe{display:none}
+@media(max-width:1130px){
+ #qz .q-swipe{display:inline}
+ #qz .q-content{gap:1.05rem}
+ #qz .q-detail{padding:1rem}
+ #qz .q-controls{gap:.63rem}
+}
+@media(max-width:1100px){#qz .q-controls{grid-template-columns:repeat(3,minmax(0,1fr))}#qz .q-swipe{display:inline}}
+@media(max-width:930px){
+ #qz .q-content{grid-template-columns:minmax(0,1fr)}
+ #qz .q-controls{grid-template-columns:1fr 1fr 1fr}
+ #qz .q-controls label:nth-child(2){grid-column:auto}
+ #qz .q-detail dl{grid-template-columns:1fr 1fr;column-gap:1.5rem}
+}
+@media(max-width:640px){
+ #qz{padding:.8rem;gap:.84rem}
+ #qz article,#qz .q-controls{padding:1rem}
+ #qz .q-controls{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+ #qz .q-controls label:nth-child(2){grid-row:2;grid-column:1/-1}
+ #qz-reset{grid-column:1/-1}
+ #qz .q-switch{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ #qz .q-switch button{font-size:.9rem;padding:.55rem .2rem}
+ #qz .q-key{gap:.45rem .8rem}
+ #qz .q-key button{margin-left:0;padding:0}
+ #qz .q-frame{margin-left:2.55rem;margin-right:.8rem;font-size:.88rem;height:16.5rem}
+ #qz .q-dot{width:.83rem;height:.83rem}
+ #qz .q-detail dl{grid-template-columns:1fr}
+ #qz .q-tools{grid-template-columns:1fr 1.14fr;width:100%}
+ #qz .q-pages .q-btn{padding:0 .6rem}
+ #qz .q-pages{gap:.45rem;font-size:.93rem}
+ #qz .q-rank{grid-template-columns:1fr 4.6rem;gap:.25rem .4rem}
+ #qz .q-rank>span:nth-child(2){grid-row:2;grid-column:1/-1}
+ #qz .q-rank.titles>span:nth-child(2){display:none}
+ #qz .q-rank-list{max-height:27rem}
+}
+#qz{--q-green:var(--jade);--q-red:var(--danger);--q-yellow:var(--warning);--q-high:var(--pine);--q-gray:#c4d6ce}
+#qz .q-controls{grid-template-columns:11.6rem minmax(10rem,1fr) 9rem minmax(10rem,1fr) 8rem auto}
+#qz .z-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:calc(var(--space)*.72)}
+#qz .z-kpis>div{border:1px solid var(--edge);border-radius:.92rem;background:white;color:var(--quiet);padding:1rem 1.06rem;min-width:0}
+#qz .z-kpis strong{display:block;font-size:2.12rem;color:var(--ink);line-height:1.26;letter-spacing:-.025em;margin:.18rem 0}
+#qz .z-kpis strong span{font-size:1.05rem;color:var(--quiet);letter-spacing:0}
+#qz .z-kpis small{font-size:.9rem}
+#qz .z-kpis .z-change{display:block;margin-top:.4rem;color:var(--ink);font-size:.85rem}
+#qz .z-jump{color:var(--rust);font-weight:600;text-decoration:underline;text-underline-offset:.22em;text-align:left}
+#qz .z-scope{font-size:.91rem;color:var(--quiet);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.3rem;margin-bottom:calc(var(--space)*-.4)}
+#qz .z-scope b{font-weight:600;color:var(--ink)}
+#qz .z-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space)}
+#qz .z-grid article{display:flex;flex-direction:column}
+#qz .z-grid article>div:last-child{flex:1;display:flex;flex-direction:column}
+#qz .z-caption{margin:auto 0 0;padding-top:.9rem;font-size:.91rem;color:var(--quiet)}
+#qz .z-keys{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem;font-size:.89rem;padding:.13rem 0 .88rem}
+#qz .z-keys span{display:inline-flex;align-items:center;gap:.37rem}
+#qz .z-keys i{display:inline-block;width:.75rem;height:.75rem;border-radius:.19rem;background:var(--tone)}
+#qz .z-bars{display:flex;gap:.48rem;flex:auto;height:13.4rem;min-height:13rem;align-items:stretch;border-bottom:1px solid var(--edge);margin:1.8rem 0 1.96rem}
+#qz .z-col{flex:1;min-width:0;position:relative;display:flex;align-items:end;justify-content:center}
+#qz .z-col>div{position:relative;background:var(--tone);border-radius:.28rem .28rem 0 0;width:100%;max-width:8.6rem}
+#qz .z-col b,#qz .z-col span{position:absolute;white-space:nowrap;left:50%;transform:translateX(-50%)}
+#qz .z-col b{bottom:calc(100% + .35rem);font-size:.95rem}
+#qz .z-col span{top:calc(100% + .6rem);font-size:.91rem;color:var(--quiet)}
+#qz .z-col:hover,#qz .z-month:hover,#qz .z-col:focus,#qz .z-month:focus{background:var(--hover)}
+#qz .z-list{overflow-y:auto;scrollbar-width:thin;max-height:16.8rem;overscroll-behavior:contain;scrollbar-color:var(--control-border) transparent}
+#qz .z-row{display:grid;width:100%;align-items:center;grid-template-columns:minmax(0,43%) 1fr 3.1rem;gap:.7rem;text-align:left;padding:.48rem .26rem;min-height:3.35rem}
+#qz .z-row:hover{color:var(--ink);background:var(--hover)}
+#qz .z-name,#qz .z-name small{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qz .z-name{font-weight:600;font-size:.95rem}
+#qz .z-name small{font-weight:400;font-size:.82rem;color:var(--quiet)}
+#qz .z-row>b{text-align:right;font-size:.95rem}
+#qz .z-track{background:var(--track-bg);border-radius:.31rem;display:flex;overflow:hidden;height:1.15rem}
+#qz .z-track i{display:block;background:var(--tone)}
+#qz .z-roster{grid-template-columns:minmax(0,38%) 1fr 4.15rem}
+#qz .z-roster .z-track{height:1.46rem}
+#qz .z-select{width:auto;font-size:.9rem;height:2.25rem;padding-left:.65rem}
+#qz [data-ztip]:not(button){cursor:help}
+#qz .z-month-window{position:relative;margin:.65rem 2.4rem .1rem 3.5rem}
+#qz .z-months{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--control-border) transparent}
+#qz .z-timeline{display:flex;height:15rem;position:relative;margin:.9rem 0 2.7rem;border-bottom:1px solid var(--control-border);background:repeating-linear-gradient(to top,#0000 0,#0000 calc(25% - 1px),var(--rule) calc(25% - 1px),var(--rule) 25%)}
+#qz .z-month{flex:1;min-width:0;display:flex;justify-content:center;align-items:end;position:relative;gap:2px}
+#qz .z-month i{display:block;width:35%;max-width:4rem;background:var(--chart-light);border-radius:.18rem .18rem 0 0}
+#qz .z-month i+i{background:var(--q-yellow);width:19%}
+#qz .z-month span{position:absolute;top:calc(100% + .6rem);font-size:.84rem;color:var(--quiet);white-space:nowrap}
+#qz .z-timeline svg{position:absolute;inset:0;height:100%;width:100%;overflow:visible;pointer-events:none}
+#qz .z-axes{position:absolute;left:0;right:0;top:.9rem;height:15rem;pointer-events:none}
+#qz .z-axes span{position:absolute;right:calc(100% + .55rem);font-size:.84rem;color:var(--quiet);transform:translateY(50%)}
+#qz .z-axes .z-right{left:calc(100% + .55rem);right:auto;color:var(--green)}
+#qz .z-line-dot{position:absolute;height:.65rem;width:.65rem;transform:translate(-50%,50%);border-radius:50%;background:var(--pine);border:1.2px solid #fff;pointer-events:none}
+#qz .z-keys .z-line-key{height:2px;width:1.25rem;position:relative}
+#qz .z-line-key:after{position:absolute;content:'';background:inherit;inset:-.22rem .34rem;border-radius:50%}
+#qz #qz-review{scroll-margin-top:calc(var(--head) + 1rem)}
+#qz .z-empty{margin:auto 0}
+@media(max-width:1190px){
+ #qz .z-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #qz .q-controls{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #qz .z-grid article{padding:1.11rem}
+ #qz .z-bars{gap:.3rem}
+}
+@media(max-width:900px){#qz .z-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+ #qz .q-controls{grid-template-columns:1.2fr 1fr}
+ #qz .q-controls label:nth-child(4){grid-column:1/-1;grid-row:3}
+ #qz-reset{grid-column:auto}
+ #qz .z-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+ #qz .z-kpis>div{padding:.82rem}
+ #qz .z-kpis strong{font-size:1.84rem}
+ #qz .z-grid article{padding:1rem}
+ #qz .z-col b,#qz .z-col span{font-size:.79rem}
+ #qz .z-row{grid-template-columns:minmax(0,42%) 1fr 3.45rem;gap:.44rem}
+ #qz .z-keys{gap:.45rem .7rem}
+ #qz .z-month-window{margin-left:2.65rem;margin-right:1.55rem}
+ #qz .z-bars{min-height:11.5rem}
+}
+@media(max-width:380px){#qz .z-col b,#qz .z-col span{font-size:.71rem}}
+
+#qz{scroll-margin-top:var(--head)}
+#qz .z-name small{display:block}
+#qz .z-row.chosen{background:var(--hover)}
+#qz .z-select{max-width:100%}
+#qz .z-grid article>div:last-child{min-width:0}
+#qz .z-month i+i{position:relative}
+#qz .z-month i b{position:absolute;bottom:calc(100% + .12rem);left:50%;transform:translateX(-50%);font:600 .82rem "Segoe UI",Arial,sans-serif;color:#974f04;background:#fff6e6;border-radius:3px;padding:0 .14rem}
+#qz .z-kpis button{font:inherit;font-weight:600}
+#qz .z-months{touch-action:pan-x pan-y}
+#qz .z-swipe{display:none}
+@media(max-width:1439px){#qz .z-swipe{display:inline}}
+#qz .z-col>div{max-height:100%}
+
+#qz .q-key{gap:.56rem .95rem}
+</style>
+<main id="qz" hidden aria-label="Phân tích Quiz">
+ <section class="q-controls" aria-label="Bộ lọc Quiz">
+  <label>Học kỳ<select id="qz-term"></select></label>
+  <label>Lớp học phần<select id="qz-class"></select></label>
+  <label>Giảng viên<select id="qz-staff"></select></label>
+  <label>Quiz<select id="qz-task"></select></label>
+  <label>Số câu<select id="qz-length"></select></label>
+  <button class="q-btn" id="qz-reset">Đặt lại</button>
+ </section>
+ <div class="z-scope"><b>Đã loại trừ quiz điểm danh</b><span id="qz-scope"></span></div>
+ <section class="z-kpis" id="qz-kpis" aria-label="Chỉ số Quiz" aria-live="polite"></section>
+ <section class="z-grid" aria-label="Kết quả và mức độ tham gia">
+  <article><h2>Phân bố điểm quiz</h2>
+   <p>Mỗi quiz chỉ tính một điểm cho mỗi sinh viên, kể cả khi làm lại.</p>
+   <div id="qz-grades"></div>
+  </article>
+  <article><div class="q-head"><h2>Quiz nào quá khó hoặc quá dễ?</h2>
+   <select id="qz-order" class="z-select" aria-label="Sắp xếp điểm trung bình"><option value="low">Điểm thấp trước</option><option value="high">Điểm cao trước</option></select></div>
+   <p>Chỉ xét quiz có ít nhất 10 sinh viên có điểm. Chọn tên quiz để xem chi tiết.</p>
+   <div id="qz-difficulty"></div>
+  </article>
+  <article><h2>Sinh viên làm quiz bao nhiêu lần?</h2>
+   <p>Đếm số lần mỗi sinh viên làm cùng một quiz, kể cả lượt chưa xong.</p>
+   <div id="qz-retries"></div>
+  </article>
+  <article><h2>Tỷ lệ tham gia quiz theo lớp</h2>
+   <p>Ước tính theo sĩ số ghi danh. Mỗi sinh viên thuộc một nhóm trong từng lớp.</p>
+   <div id="qz-participation"></div>
+  </article>
+ </section>
+ <article><h2>Hoạt động làm quiz theo tháng</h2>
+  <p>Lượt làm tính theo tháng bắt đầu. Mỗi điểm được ghi nhận một lần, theo tháng bắt đầu lượt hoàn tất cuối cùng.</p>
+  <div id="qz-months"></div>
+ </article>
+
+ <article id="qz-monitor">
+  <div class="q-head"><h2 id="qz-title"></h2>
+   <div class="q-switch" role="group" aria-label="Chế độ theo dõi">
+    <button id="qz-scatter" aria-pressed="true">Thời gian và điểm</button>
+    <button id="qz-rank" aria-pressed="false">Tỷ lệ làm nhanh</button>
+   </div>
+  </div>
+  <p id="qz-intro"></p>
+  <div class="q-content">
+   <div id="qz-chart"></div>
+   <aside class="q-detail" id="qz-detail" aria-live="polite"></aside>
+  </div>
+ </article>
+ <article id="qz-review">
+  <div class="q-head"><h2 id="qz-table-title">Quiz cần xem lại</h2>
+   <div class="q-tools">
+    <input id="qz-find" type="search" placeholder="Tìm quiz, lớp…" aria-label="Tìm quiz hoặc lớp">
+    <select id="qz-reason" aria-label="Lọc theo lý do"></select>
+   </div>
+  </div>
+  <p>Chọn tên quiz để xem chi tiết. Lọc theo số câu để xem cả những quiz không có cảnh báo.<span class="q-swipe"> Vuốt ngang để xem các cột còn lại.</span></p>
+  <div class="q-scroll" tabindex="0" aria-label="Bảng quiz cần xem lại">
+   <table><thead><tr><th>Quiz</th><th>Lớp</th><th>Số câu</th><th>Lượt làm</th><th>Điểm TB</th><th>Thời gian trung vị</th><th>Giây/câu</th><th>Chưa xong</th><th>Lý do</th></tr></thead>
+    <tbody id="qz-rows"></tbody></table>
+  </div>
+  <div class="q-pages"><span id="qz-count" aria-live="polite"></span><button id="qz-prev" class="q-btn">Trước</button><span id="qz-page"></span><button id="qz-next" class="q-btn">Sau</button></div>
+ </article>
+ <div class="q-foot"><span id="qz-source"></span><span>Dữ liệu mô phỏng · Năm học ước tính · Không dùng để kết luận gian lận</span></div>
+</main>
+<script id="quiz-coverage" type="application/json">%%COVERAGE%%</script>
+<script id="quiz-data" type="application/json">%%QUIZZES%%</script>
+<script>
+function initQuiz({classes,terms,termName,cmp,opts,any,sum,dec,pct}){
+ const root=$('#qz'), el=id=>$('#qz-'+id);
+ const [term,course,staff,task,find,reason]=['term','class','staff','task','find','reason'].map(el);
+ const allQuiz=JSON.parse($('#quiz-data').textContent);
+ const byClass=new Map(classes.map(c=>[c.id,c]));
+ const lookup=new Map(allQuiz.map(q=>[q.id,q]));
+ const lengthFilter=el('length');
+ let limit=10;
+ const lengthText=q=>!q.lengths.length?'—':(q.lengths.length===1?String(q.lengths[0]):q.lengths[0]+'–'+q.lengths.at(-1))+(q.source==='GiaLap'?' (giả lập)':'');
+ const speed=v=>v==null?'—':v.toLocaleString('vi-VN',{maximumFractionDigits:2});
+ const reasons={low:'Điểm trung bình dưới 4',many:'Nhiều người làm quá nhanh',pending:'Nhiều lượt chưa xong',quick:'Nhanh, điểm từ 8',empty:'Không ai làm'};
+ const priority=Object.keys(reasons);
+ const time=seconds=>{
+   if(seconds==null)return '—';
+   const s=Math.round(seconds),m=Math.floor(s/60);
+   return m?(m+' phút'+(s%60?' '+s%60+' giây':'')):s+' giây';
+ };
+ const grade=q=>q.avg==null?'—':dec(q.avg);
+ const fraction=q=>q.sample?pct(q.fast,q.sample):'—';
+ for(const q of allQuiz){
+   q.cls=byClass.get(q.c);
+   q.search=fold([q.name,q.id,q.cls.name].join(' '));
+
+   q.plottable=q.pace!=null&&q.avg!=null;
+ }
+ function flag(q){
+   q.quick=q.plottable&&q.pace<limit&&q.avg>=8;
+   q.many=q.sample>0&&q.fast*10>=q.sample;
+   q.flags=[];
+   if(q.avg!=null&&q.avg<4)q.flags.push('low');
+   if(q.many)q.flags.push('many');
+   if(q.n&&q.pending*10>=q.n)q.flags.push('pending');
+   if(q.quick)q.flags.push('quick');
+   if(!q.n)q.flags.push('empty');
+ }
+ fill(term,[any,...terms.filter(t=>allQuiz.some(q=>q.cls.term===t)).reverse().map(t=>[t,termName(t)])]);
+ fill(lengthFilter,[any,...Array.from(new Set(allQuiz.flatMap(q=>q.lengths))).sort((a,b)=>a-b).map(n=>[n,n+' câu']),['unknown','Chưa rõ']]);
+ function refreshFlags(){
+   reasons.quick='Dưới '+limit+' giây/câu, điểm từ 8';
+   allQuiz.forEach(flag);
+   fill(reason,[['*','Tất cả lý do'],...Object.entries(reasons),['all','Tất cả quiz']],reason.value);
+ }
+ refreshFlags();
+ el('source').textContent='lms_simulation · Đến '+day(data.last)+' · UTC+7';
+ let set=[],shown=[],current=null,rank=false,zoom=false,page=0;
+
+ const marks=q=>q.flags.length?q.flags.map(k=>'<span class="q-badge '+(['low','pending'].includes(k)?'severe':'')+'">'+reasons[k]+'</span>').join(''):'<span class="q-badge plain">'+(q.avg==null?'Thiếu điểm hợp lệ':'Chưa có cảnh báo')+'</span>';
+ const info=q=>q.name+' · #'+q.id+'\n'+q.cls.name+'\n'+time(q.mid)+' · '+lengthText(q)+' câu · '+speed(q.pace)+' giây/câu\n'+grade(q)+'/10 · '+fmt(q.n)+' lượt làm';
+ const empty=text=>'<div class="q-empty">'+text+'</div>';
+ const coverage=JSON.parse($('#quiz-coverage').textContent);
+ const primary='var(--green)',green='var(--q-green)',red='var(--q-red)',yellow='var(--q-yellow)',gray='var(--q-gray)',highest='var(--q-high)';
+ const tip=text=>' data-ztip="'+esc(text)+'" aria-label="'+esc(text)+'"';
+ const keys=items=>'<div class="z-keys">'+items.map(([color,label,line])=>'<span><i class="'+(line?'z-line-key':'')+'" style="--tone:'+color+'"></i>'+label+'</span>').join('')+'</div>';
+ const caption=t=>'<p class="z-caption">'+t+'</p>';
+ const part=(rows,key,i)=>sum(rows,q=>q[key][i]);
+ const bar=(v,color)=>'<i style="--tone:'+color+';width:'+v+'%"></i>';
+ const classIds=rows=>[...new Set(rows.map(q=>q.c))];
+ function metricsFor(rows){
+   const attempts=sum(rows,q=>q.n),pending=sum(rows,q=>q.pending),graded=sum(rows,q=>q.graded);
+   const paces=rows.map(q=>q.pace).filter(v=>v!=null).sort((a,b)=>a-b);
+   const n=paces.length,mid=Math.floor(n/2);
+   const pace=n?(paces[Math.floor((n-1)/2)]+paces[mid])/2:null;
+   const avg=graded?sum(rows,q=>(q.avg??0)*q.graded)/graded:null;
+   return {values:[rows.length,attempts,attempts?100*(attempts-pending)/attempts:null,avg,pace,rows.filter(q=>!q.n).length],
+           pending,graded,classes:classIds(rows).length,n};
+ }
+ function kpis(){
+   const {values,pending,graded,classes,n}=metricsFor(set);
+   const [quizzes,attempts,completion,avg,pace,unused]=values;
+   const prior=(+term.value.slice(0,4)-1)+term.value.slice(4);
+   const previous=term.value!=='*'&&course.value==='*'&&task.value==='*'?poolFor(prior).filter(matchesStaff):[];
+   const before=previous.length?metricsFor(previous).values:null;
+   const change=i=>{
+     if(!before||before[i]==null||values[i]==null)return '';
+     const delta=+(values[i]-before[i]).toFixed([0,0,1,2,2,0][i]);
+     return '<span class="z-change">'+(delta>0?'+':'')+speed(delta)+['','',' điểm %',' điểm',' giây',''][i]+' so với '+termName(prior)+'</span>';
+   };
+   el('scope').textContent=(term.value==='*'?'Tất cả học kỳ':termName(term.value))+' · Đến '+day(data.last);
+   const cards=[
+     ['Số quiz',fmt(quizzes),'Trong '+fmt(classes)+' lớp học phần'],
+     ['Lượt làm',fmt(attempts),fmt(attempts-pending)+' lượt hoàn tất'],
+     ['Tỷ lệ hoàn tất',completion==null?'—':dec(completion)+'%',fmt(pending)+' lượt chưa xong'],
+     ['Điểm trung bình',avg==null?'—':speed(avg)+'<span> / 10</span>',fmt(graded)+' điểm hợp lệ'],
+     ['Giây mỗi câu',speed(pace),n?'Trung vị của '+fmt(n)+' quiz':'Chưa có thời lượng'],
+     ['Quiz chưa ai làm',fmt(unused),unused?'<button class="z-jump" id="qz-unused">Xem danh sách →</button>':quizzes?'Tất cả đã có lượt làm':'Chưa có quiz']
+   ];
+   el('kpis').innerHTML=cards.map(([title,value,note],i)=>'<div>'+title+'<strong>'+value+'</strong><small>'+note+'</small>'+change(i)+'</div>').join('');
+   if(unused)el('unused').onclick=()=>{
+     reason.value='empty';find.value='';page=0;table();
+     el('review').scrollIntoView({block:'start'});
+     reason.focus({preventScroll:true});
+   };
+ }
+ function histogram(key,labels,colors,unit,summary){
+   const counts=labels.map((_,i)=>part(set,key,i)),max=Math.max(...counts),total=sum(counts,v=>v);
+   if(!total)return empty(key==='bins'?'Chưa có điểm hợp lệ.':'Chưa có lượt làm.');
+   return '<div class="z-bars">'+counts.map((v,i)=>{
+     const label=labels[i],text=label+' '+unit+'\n'+fmt(v)+' / '+fmt(total)+' · '+pct(v,total);
+     return '<div class="z-col" tabindex="0"'+tip(text)+'><div style="height:'+100*v/max+'%;--tone:'+colors[i]+'"><b>'+fmt(v)+'</b></div><span>'+label+'</span></div>';
+   }).join('')+'</div>'+caption(summary(counts,total));
+ }
+ function difficulty(){
+   const order=el('order').value==='low'?1:-1;
+   const list=set.filter(q=>q.graded>=10).sort((a,b)=>order*(a.avg-b.avg)||b.graded-a.graded);
+   const rows=list.map(q=>{
+     const tone=q.avg<4?red:q.avg<6?yellow:q.avg<8?'var(--chart-light)':q.avg<9?green:highest;
+     return '<button class="z-row" data-quiz="'+q.id+'"'+tip(q.name+'\n'+q.cls.name+'\n'+speed(q.avg)+'/10 · '+fmt(q.graded)+' sinh viên có điểm')+'>'+
+       '<span class="z-name">'+esc(q.name)+'<small>'+esc(q.cls.name)+'</small></span><span class="z-track">'+bar(q.avg*10,tone)+'</span><b>'+speed(q.avg)+'</b></button>';
+   });
+   el('difficulty').innerHTML=list.length?keys([[red,'Dưới 4'],[yellow,'4–<6'],['var(--chart-light)','6–<8'],[green,'8–<9'],[highest,'9–10']])+
+     '<div class="z-list">'+rows.join('')+'</div>'+caption(fmt(list.length)+' quiz đủ dữ liệu. Điểm trung bình thấp có thể do nhiều yếu tố ngoài độ khó của đề.'):empty('Chưa có quiz đủ 10 sinh viên có điểm trong bộ lọc này.');
+ }
+ el('order').onchange=difficulty;
+ function participation(){
+   const list=classIds(set).map(id=>{
+     const {name,sv}=byId.get(id);
+     const [start,done]=task.value==='*'?coverage[id][lengthFilter.value]:[set[0].people,set[0].completed];
+     return {id,name,sv,done,unfinished:start-done,absent:sv-start};
+   }).filter(r=>r.sv>0).sort((a,b)=>a.done/a.sv-b.done/b.sv||b.sv-a.sv);
+   const rows=list.map(({id,name,sv,done,unfinished,absent})=>{
+     const total=fmt(sv),text=name+' · #'+id+'\nHoàn tất ít nhất 1 bài   '+fmt(done)+' / '+total+'\nChưa hoàn tất bài nào   '+fmt(unfinished)+'\nChưa làm   '+fmt(absent);
+     return '<button class="z-row z-roster" data-course="'+id+'"'+tip(text)+'><span class="z-name">'+esc(name)+'<small>#'+id+' · '+total+' sinh viên</small></span>'+
+       '<span class="z-track">'+bar(100*done/sv,green)+bar(100*unfinished/sv,yellow)+bar(100*absent/sv,gray)+'</span><b>'+esc(pct(done,sv))+'</b></button>';
+   });
+   el('participation').innerHTML=list.length?keys([[green,'Hoàn tất ≥1 quiz'],[yellow,'Đã làm, chưa xong'],[gray,'Chưa làm']])+
+     '<div class="z-list">'+rows.join('')+'</div>'+caption('Cột cuối là tỷ lệ hoàn tất ít nhất một quiz. Chọn một trong '+fmt(list.length)+' lớp để lọc toàn trang.'):empty('Chưa có lớp có sinh viên ghi danh.');
+ }
+ function monthly(){
+   const buckets=new Map();
+   for(const q of set)for(const [key,stats] of Object.entries(q.months)){
+     const [y,m]=key.split('-').map(Number),index=y*12+m-1;
+     const values=buckets.get(index)||[0,0,0,0];
+     stats.forEach((v,i)=>values[i]+=v);
+     buckets.set(index,values);
+   }
+   if(!buckets.size)return empty('Chưa có lượt làm để thống kê theo tháng.');
+   const lo=Math.min(...buckets.keys()),hi=Math.max(...buckets.keys()),n=hi-lo+1;
+   const max=Math.max(...Array.from(buckets.values(),v=>v[0]));
+   const step=max>400?100:max>80?20:max>20?5:1,ceil=Math.ceil(max/(4*step))*4*step;
+   let bars='',path='',dots='',join=false;
+   for(let i=0;i<n;i++){
+     const k=lo+i,[total,pending,points,count]=buckets.get(k)||[0,0,0,0];
+     const month=String(k%12+1).padStart(2,'0'),year=String(Math.floor(k/12)),x=(i+.5)*100/n;
+     const score=count?points/count:null;
+     const text='Tháng '+month+'/'+year+'\n'+fmt(total)+' lượt làm · '+fmt(pending)+' chưa xong\nĐiểm TB   '+speed(score)+' · '+fmt(count)+' điểm hợp lệ';
+     bars+='<div class="z-month" tabindex="0"'+tip(text)+'><i style="height:'+100*total/ceil+'%"></i><i style="height:'+100*pending/ceil+'%;min-height:'+(pending?2:0)+'px">'+(pending?'<b>'+fmt(pending)+'</b>':'')+'</i><span>'+month+'/'+year.slice(2)+'</span></div>';
+     if(count){
+       path+=(join?'L':'M')+x+' '+(100-score*10);
+       dots+='<div class="z-line-dot" style="left:'+x+'%;bottom:'+score*10+'%"></div>';
+     }
+     join=!!count;
+   }
+   const axes=[0,1,2,3,4].map(i=>'<span style="bottom:'+25*i+'%">'+fmt(ceil*i/4)+'</span><span class="z-right" style="bottom:'+25*i+'%">'+speed(i*2.5)+'</span>').join('');
+   return keys([['var(--chart-light)','Tổng lượt làm'],[yellow,'Lượt chưa xong'],['var(--pine)','Điểm trung bình / 10',true]])+
+    '<div class="z-month-window"><div class="z-axes">'+axes+'</div><div class="z-months"><div class="z-timeline" style="min-width:'+n*3.14+'rem">'+bars+
+    '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="'+path+'" fill="none" stroke="var(--pine)" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>'+dots+'</div></div></div>'+
+    caption('Trục trái đếm lượt làm, trục phải hiển thị điểm. Đường điểm ngắt ở tháng thiếu điểm hợp lệ.<span class="z-swipe"> Cuộn ngang để xem thêm tháng.</span>');
+ }
+ function dashboard(){
+   kpis();
+   el('grades').innerHTML=histogram('bins',['0–<2','2–<4','4–<5','5–<6','6–<7','7–<8','8–<9','9–10'],[red,red,red,yellow,'var(--chart-light)','var(--chart-light)',green,highest],'điểm',
+     ([a,b,c],n)=>fmt(n-a-b-c)+' / '+fmt(n)+' điểm từ 5 trở lên ('+pct(n-a-b-c,n)+').');
+   el('retries').innerHTML=histogram('tries',['1','2','3','4–5','Trên 5'],[primary,primary,primary,yellow,red],'lần',
+     ([once],n)=>fmt(n-once)+' / '+fmt(n)+' trường hợp có từ hai lượt làm cho cùng một quiz ('+pct(n-once,n)+').');
+   difficulty();participation();el('months').innerHTML=monthly();
+ }
+ function poolFor(t){
+   const length=lengthFilter.value;
+   return allQuiz.filter(q=>(t==='*'||q.cls.term===t)&&(length==='*'||(length==='unknown'?!q.lengths.length:q.lengths.includes(+length))));
+ }
+ function matchesStaff(q){
+   return staff.value==='*'||(staff.value==='none'?!q.cls.staff.length:q.cls.staff.includes(staff.value));
+ }
+ function filter(){
+   let pool=poolFor(term.value);
+   const teachers=opts(pool.flatMap(q=>q.cls.staff));
+   if(pool.some(q=>!q.cls.staff.length))teachers.push(['none','Chưa có GV']);
+   fill(staff,[any,...teachers],staff.value);
+   pool=pool.filter(matchesStaff);
+   const names=Array.from(new Set(pool.map(q=>q.c)),c=>[c,byClass.get(c).name]).sort((a,b)=>cmp(a[1],b[1]));
+   fill(course,[any,...names],course.value);
+   pool=pool.filter(q=>course.value==='*'||q.c===+course.value);
+   fill(task,[any,...pool.map(q=>[q.id,q.name+' · #'+q.id]).sort((a,b)=>cmp(a[1],b[1]))],task.value);
+   set=pool.filter(q=>task.value==='*'||q.id===+task.value);
+   current=null;zoom=false;page=0;
+   dashboard();render();table();
+ }
+ function showDetail(){
+   for(const item of root.querySelectorAll('[data-quiz]'))item.classList.toggle('chosen',+item.dataset.quiz===current?.id);
+   const q=current, pos=shown.indexOf(q);
+
+   if(!q){
+     el('detail').innerHTML='<h3>Chi tiết quiz</h3><p>Chọn một quiz trong bảng bên dưới hoặc thay đổi bộ lọc.</p>';
+     return;
+   }
+   const step=pos>=0&&shown.length>1?'<div class="q-step"><button data-offset="-1" aria-label="Quiz trước">‹</button><button data-offset="1" aria-label="Quiz tiếp theo">›</button></div>':'';
+   const different=q.sample<q.first?fmt(q.sample)+' / '+fmt(q.first)+' lần đầu hoàn tất có điểm đối chiếu được.':'';
+   const metrics=[
+     ['Số câu mỗi lượt',lengthText(q)],['Trung vị mỗi câu',q.pace==null?'—':speed(q.pace)+' giây'],['Lượt làm',fmt(q.n)],['Chưa xong',q.n?fmt(q.pending):'—'],
+     ['Điểm TB / 10',grade(q)],['Thời gian trung vị',time(q.mid)],
+     ['Lần đầu',q.firstPace==null?'—':speed(q.firstPace)+' giây/câu'],
+   ];
+   metrics.push(['Nhanh và từ 8 điểm',q.sample?fmt(q.fast)+' / '+fmt(q.sample)+' ('+fraction(q)+')':'—']);
+   el('detail').innerHTML='<div class="q-head"><b>Chi tiết quiz'+(pos>=0?' · '+fmt(pos+1)+' / '+fmt(shown.length):'')+'</b>'+step+'</div>'+
+     '<h3>'+esc(q.name)+'</h3><p>'+esc(q.cls.name)+' · '+termName(q.cls.term)+'</p>'+
+     '<dl>'+metrics.map(([k,v])=>'<div><dt>'+k+'</dt><dd class="'+(k==='Trung vị mỗi câu'?'q-speed':'')+'">'+esc(v)+'</dd></div>').join('')+'</dl>'+
+     '<div class="q-badges">'+marks(q)+'</div>'+(different?'<p>'+different+'</p>':'')+
+     (!q.n?'<p>Chưa có lượt làm. Số câu lấy từ cấu hình Quiz.</p>':q.matched<q.n?'<p>Đã xác định số câu cho '+fmt(q.matched)+' / '+fmt(q.n)+' lượt.</p>':'');
+
+ }
+ function scatter(){
+   const valid=set.filter(q=>q.plottable);
+   const high=valid.filter(q=>q.quick);
+   if(!high.length)zoom=false;
+   shown=(zoom?high:valid).sort((a,b)=>a.pace-b.pace||b.avg-a.avg||a.id-b.id);
+   el('title').textContent='Quiz nào làm rất nhanh mà điểm vẫn cao?';
+   el('intro').textContent='Mỗi chấm là một quiz. Trục ngang là số giây mỗi câu (trung vị), trục dọc là điểm trung bình trên thang 10. Chọn chấm để xem số câu và thời gian cả bài.';
+   if(!valid.length)return empty('Chưa đủ điểm, thời gian hoặc số câu để vẽ biểu đồ.');
+   const max=zoom?limit:Math.max(40,20*Math.ceil(shown.at(-1).pace/20));
+   const floor=zoom?Math.min(9.8,Math.floor(5*Math.min(...shown.map(q=>q.avg)))/5):0;
+   const tick=n=>n.toLocaleString('vi-VN',{maximumFractionDigits:1});
+   const axis=[0,max/4,max/2,3*max/4,max].map(n=>
+     '<span class="q-x '+(!n?'first':n===max?'last':'')+'" style="left:'+100*n/max+'%">'+tick(n)+(n===max?' s/câu':'')+'</span>').join('')+
+     [floor,(floor+10)/2,10].map((n,i)=>'<span class="q-y" style="bottom:'+50*i+'%">'+tick(n)+'</span>').join('');
+   const dots=shown.map(q=>'<button class="q-dot'+(q.quick?' hot':'')+'" data-quiz="'+q.id+'" aria-label="'+esc(info(q))+'" tabindex="-1" style="bottom:'+100*(q.avg-floor)/(10-floor)+'%;left:'+100*q.pace/max+'%"></button>').join('');
+
+   const orange=high.length,others=shown.length-orange;
+   const count=fmt(high.length)+' / '+fmt(valid.length)+' quiz được xét có trung vị dưới '+limit+' giây/câu và điểm trung bình từ 8.';
+   const note=(set.length>valid.length?' Có '+fmt(set.length-valid.length)+' quiz thiếu điểm, thời gian hoặc số câu nên không vẽ được.':'');
+   return '<div class="q-key"><label class="q-threshold">Mốc nhanh<select id="qz-limit">'+[5,10,15,20,30].map(n=>'<option value="'+n+'" '+(n===limit?'selected':'')+'>Dưới '+n+' giây/câu</option>').join('')+'</select></label>'+
+
+     (orange?'<span><i class="hot"></i>Nhanh, điểm cao · '+fmt(orange)+'</span>':'')+
+     (others?'<span><i></i>Quiz khác · '+fmt(others)+'</span>':'')+
+     (high.length?'<button id="qz-zoom">'+(zoom?'Xem toàn bộ':'Phóng to vùng cam')+'</button>':'')+'</div>'+
+     '<div class="q-frame" role="group" aria-label="Biểu đồ thời gian và điểm. Dùng phím mũi tên để duyệt các quiz trùng vị trí.">'+
+     '<div class="q-zone" style="width:'+(zoom?100:100*limit/max)+'%;height:'+(zoom?100:20)+'%"></div>'+axis+dots+'</div>'+
+     '<p class="q-note"><b>'+count+'</b>'+note+' Mốc nhanh chỉ dùng để tham khảo.</p>';
+ }
+ function ranking(){
+   shown=set.filter(q=>q.sample).sort((a,b)=>b.fast/b.sample-a.fast/a.sample||b.fast-a.fast||b.sample-a.sample);
+   el('title').textContent='Quiz nào có nhiều người làm nhanh bất thường mà điểm cao?';
+   el('intro').textContent='Chỉ xét lần đầu. Tính người đạt từ 8/10 và có số giây mỗi câu dưới ⅓ trung vị lần đầu của cùng quiz. Loại trừ quiz điểm danh. Thanh cam đánh dấu tỷ lệ từ 10%.';
+
+   if(!shown.length)return empty('Không có quiz đủ dữ liệu điểm lần đầu để đối chiếu.');
+   const peak=Math.max(.1,shown[0].fast/shown[0].sample);
+   const rows=shown.map(q=>'<button class="q-rank'+'" data-quiz="'+q.id+'" aria-label="'+esc(q.name+' · '+q.cls.name+' · '+fraction(q))+'">'+
+     '<span>'+esc(q.name)+'<small>'+lengthText(q)+' câu · '+speed(q.firstPace)+' giây/câu</small></span><span class="q-bar"><i class="'+(q.many?'hot':'')+'" style="width:'+100*q.fast/q.sample/peak+'%"></i><b>'+esc(fraction(q))+'</b></span><span>'+fmt(q.fast)+' / '+fmt(q.sample)+'</span></button>').join('');
+   return '<div class="q-rank titles"><span>Quiz</span><span>Phần trăm sinh viên</span><span>Số người</span></div><div class="q-rank-list">'+rows+'</div>'+
+     '<p class="q-note"><b>'+fmt(shown.filter(q=>q.many).length)+' / '+fmt(shown.length)+' quiz có tỷ lệ từ 10%.</b> Mẫu số chỉ gồm sinh viên có điểm xác định được cho lần đầu. Cần xem cả số người trước khi đánh giá.</p>';
+ }
+ function render(){
+   hideTip();
+   el('scatter').setAttribute('aria-pressed',String(!rank));
+   el('rank').setAttribute('aria-pressed',String(rank));
+   el('chart').innerHTML=rank?ranking():scatter();
+   if(!shown.includes(current))current=shown[0]||null;
+   showDetail();
+   syncSelection();
+ }
+ function syncSelection(){
+   const selected=el('chart').querySelector('.chosen');
+   if(!rank){
+     const last=el('chart').querySelector('[tabindex="0"]');
+     if(last)last.tabIndex=-1;
+     const active=selected||el('chart').querySelector('.q-dot');
+     if(active)active.tabIndex=0;
+   }else if(selected){
+     const list=selected.parentElement,a=selected.getBoundingClientRect(),b=list.getBoundingClientRect();
+     if(a.top<b.top||a.bottom>b.bottom)list.scrollTop+=a.top-b.top;
+   }
+ }
+ function table(){
+   el('table-title').textContent=reason.value==='all'?'Danh sách quiz':'Quiz cần xem lại';
+   const search=fold(find.value);
+   const items=set.filter(q=>q.search.includes(search)&&(reason.value==='all'||(reason.value==='*'?q.flags.length:q.flags.includes(reason.value))));
+   const order=q=>q.flags.length?priority.indexOf(q.flags[0]):priority.length;
+   items.sort((a,b)=>order(a)-order(b)||b.n-a.n||a.id-b.id);
+   const size=8,pages=Math.max(1,Math.ceil(items.length/size));
+   page=Math.min(pages-1,Math.max(0,page));
+   const offset=page*size;
+   el('rows').innerHTML=items.slice(offset,offset+size).map(q=>
+     '<tr data-quiz="'+q.id+'" class="'+(q===current?'chosen':'')+'"><td><button class="q-name">'+esc(q.name)+'</button></td>'+
+     '<td>'+esc(byId.get(q.c).name)+'<small>#'+q.c+' · '+termName(q.cls.term)+'</small></td><td><b>'+lengthText(q)+'</b></td><td>'+fmt(q.n)+'</td><td><b>'+grade(q)+'</b></td><td>'+time(q.mid)+'</td><td><b>'+speed(q.pace)+'</b></td><td>'+(q.n?fmt(q.pending):'—')+'</td><td><div class="q-badges">'+marks(q)+'</div></td></tr>'
+   ).join('')||'<tr><td colspan="9">Không có quiz phù hợp với bộ lọc này.</td></tr>';
+   el('count').textContent=items.length?fmt(offset+1)+'–'+fmt(Math.min(items.length,offset+size))+' / '+fmt(items.length)+' quiz':'0 quiz';
+   el('page').textContent=(page+1)+' / '+pages;
+   el('prev').disabled=!page;el('next').disabled=page+1>=pages;
+ }
+ function move(delta,keyboard){
+   if(!shown.length)return;
+   const i=shown.indexOf(current);
+   current=shown[(Math.max(0,i)+delta+shown.length)%shown.length];
+   showDetail();syncSelection();
+   if(keyboard)el('chart').querySelector('.chosen')?.focus({preventScroll:true});
+   else el('detail').querySelector('[data-offset="'+delta+'"]')?.focus({preventScroll:true});
+ }
+ root.onkeydown=e=>{
+   if(!e.target.matches('.q-dot,.q-rank')||!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key))return;
+   e.preventDefault();current=lookup.get(+e.target.dataset.quiz);
+   move(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1,true);
+ };
+ root.onclick=e=>{
+   const roster=e.target.closest('[data-course]');
+   if(roster){
+     course.value=roster.dataset.course;filter();
+     root.scrollIntoView({block:'start'});course.focus({preventScroll:true});return;
+   }
+   if(e.target.closest('#qz-zoom')){zoom=!zoom;render();return}
+   if(e.target.closest('[data-offset]')){move(+e.target.closest('[data-offset]').dataset.offset,false);return}
+   const row=e.target.closest('[data-quiz]');
+   if(!row)return;
+   current=lookup.get(+row.dataset.quiz);
+   if(zoom&&!current.quick){zoom=false;render();current=lookup.get(+row.dataset.quiz)}
+   showDetail();syncSelection();hideTip();
+   if(row.tagName==='TR'||row.classList.contains('z-row')){
+     const focus=innerWidth<=930?el('detail'):el('monitor');
+     focus.style.scrollMarginTop='calc(var(--head) + 1rem)';
+     focus.scrollIntoView({block:'start'});
+   }
+ };
+ root.onpointermove=e=>{
+   const item=e.target.closest('[data-ztip]');
+   if(item&&e.pointerType!=='touch'){tooltip(e.clientX,e.clientY,item.dataset.ztip);return}
+   const b=e.target.closest('button[data-quiz]');
+   if(b&&e.pointerType!=='touch')tooltip(e.clientX,e.clientY,info(lookup.get(+b.dataset.quiz)));
+   else hideTip();
+ };
+ root.onpointerleave=hideTip;
+ root.addEventListener('pointerup',e=>{
+   const bar=e.target.closest('.z-month,.z-col');
+   if(e.pointerType==='touch'&&bar)tooltip(e.clientX,e.clientY,bar.dataset.ztip);
+ });
+ root.addEventListener('focusin',e=>{
+   const node=e.target.closest('[data-ztip]');
+   if(!node||!node.matches(':focus-visible'))return;
+   const box=node.getBoundingClientRect();tooltip(box.left,box.bottom,node.dataset.ztip);
+ });
+ root.addEventListener('focusout',hideTip);
+ root.addEventListener('scroll',hideTip,true);
+ root.querySelector('.q-controls').onchange=e=>{
+   if(e.target===lengthFilter)reason.value=lengthFilter.value==='*'?'*':'all';
+   if(e.target===task||e.target===course){reason.value='all';find.value=''}
+   filter();
+ };
+ el('chart').onchange=e=>{
+   if(e.target.id!=='qz-limit')return;
+   limit=Number(e.target.value);zoom=false;page=0;refreshFlags();render();table();
+   el('limit')?.focus({preventScroll:true});
+ };
+ el('rank').onclick=()=>{if(!rank){rank=true;zoom=false;current=null;render()}};
+ el('scatter').onclick=()=>{if(rank){rank=false;current=null;render()}};
+ el('reset').onclick=()=>{
+   limit=10;refreshFlags();el('order').value='low';
+   for(const f of [term,course,staff,reason,task,lengthFilter])f.value='*';
+   find.value='';rank=false;filter();
+ };
+ el('prev').onclick=()=>{page--;table()};
+ el('next').onclick=()=>{page++;table()};
+ find.oninput=reason.onchange=()=>{page=0;table()};
+
+ function help(){
+   openInfo('Cách tính · Quiz','<p>Ảnh chụp dữ liệu mô phỏng từ lms_simulation đến '+day(data.last)+'. Chỉ xét sinh viên ghi danh, bỏ lượt xem thử và tài khoản từng là giảng viên. Học kỳ và mã giảng viên dùng cùng quy ước với trang Ghi danh.</p>'+
+    '<h3>Thời gian và điểm</h3>'+infoTable([
+      ['Lượt làm','Tất cả lần làm, kể cả lần chưa hoàn thành.'],
+      ['Số câu','Lấy từ LanLamQuiz.SoCauHoi của từng lượt. Khi chưa có lượt, dùng cấu hình trong HoatDong. Đây là số câu trong đề, chưa cho biết người học đã trả lời bao nhiêu câu.'],
+      ['Giây/câu','Chia thời gian từng lượt đã hoàn thành cho số câu của lượt đó rồi lấy trung vị. Ví dụ 5 phút cho 10 câu là 30 giây/câu. Đây là thời gian bình quân, không có nhật ký cho từng câu.'],
+      ['Thời gian trung vị','Trung vị của thời gian kết thúc trừ thời gian bắt đầu cho các lượt hoàn tất có thời lượng dương.'],
+      ['Điểm TB','Mỗi sinh viên đã hoàn tất được tính một điểm sổ điểm quy đổi về thang 10. Bỏ điểm ẩn, bị loại, chưa chấm hoặc cần cập nhật.'],
+      ['Vùng cam','Trung vị dưới '+limit+' giây/câu và điểm trung bình từ 8. Mốc 10 giây/câu mặc định là tham khảo cho mô phỏng. Đổi mốc trong biểu đồ để cập nhật cả bảng cảnh báo. Chọn chấm hoặc dùng phím mũi tên để mở chi tiết.'],
+      ['Điểm danh','Loại toàn bộ quiz có cụm “điểm danh” trong tên, kể cả tên viết liền hoặc không dấu, trên riêng trang Quiz.'],
+      ['So sánh theo kỳ','Chọn một học kỳ để so với cùng kỳ năm trước, giữ nguyên giảng viên và bộ lọc số câu. Ẩn chênh lệch khi thiếu dữ liệu hoặc chọn riêng lớp hay quiz. Kỳ mới nhất có thể chưa đủ dữ liệu.'],
+      ['Tỷ lệ hoàn tất','Số lượt kết thúc chia cho tổng lượt bắt đầu. Mỗi lượt làm lại được tính riêng.'],
+      ['Giây mỗi câu trên thẻ','Lấy trung vị của các trung vị giây mỗi câu theo quiz. Mỗi quiz có thời gian và số câu hợp lệ có trọng số như nhau.'],
+      ['Mức độ tham gia','Tính mỗi sinh viên một lần trong lớp, theo các quiz đang lọc. Ưu tiên nhóm đã hoàn tất ít nhất một quiz. Sĩ số có thể gồm người không bắt buộc làm bài.'],
+      ['Phân bố điểm','Khoảng 8–<9 gồm điểm từ 8 đến dưới 9. Nhóm cuối gồm cả điểm 10.'],
+      ['Điểm theo tháng','Mỗi điểm được gán vào tháng bắt đầu lượt hoàn tất cuối cùng của sinh viên trong quiz, theo giờ Việt Nam. Không có điểm riêng cho từng lần làm.']
+    ])+'<h3>Tỷ lệ làm nhanh</h3><p>Mốc tham chiếu là trung vị số giây mỗi câu của các lần đầu đã hoàn thành trong cùng quiz. Mốc này độc lập với ngưỡng của vùng cam. Chỉ ghép điểm sổ điểm nếu lần đầu là lần hoàn thành duy nhất của sinh viên. Không dùng điểm thô thay cho điểm thang 10. Tử số đếm người làm dưới một phần ba mốc tham chiếu và đạt từ 8 điểm. Mẫu số là số người có lần đầu ghép được điểm.</p>'+
+    '<h3>Quiz cần xem lại</h3><p>Mọi quiz đều được kiểm tra điểm trung bình dưới 4, từ 10% lượt chưa xong hoặc chưa có ai làm. Trang cũng kiểm tra hai dấu hiệu làm nhanh và đạt điểm cao. Ngưỡng 10% cho tình trạng chưa xong là quy ước của bản demo. Một quiz có thể có nhiều lý do. Dấu — có nghĩa là thiếu dữ liệu. Tìm kiếm và lọc lý do chỉ áp dụng cho bảng.</p>');
+ }
+ return {render:filter,help};
+}
+</script>

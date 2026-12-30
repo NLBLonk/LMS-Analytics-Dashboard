@@ -1,0 +1,1226 @@
+{
+  "name": "LMS",
+  "compatibilityLevel": 1600,
+  "model": {
+    "culture": "vi-VN",
+    "sourceQueryCulture": "vi-VN",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": false
+    },
+    "tables": [
+      {
+        "name": "NguoiDung",
+        "lineageTag": "86263a68-4a25-5bbe-a548-427ec69df281",
+        "columns": [
+          {
+            "name": "MaNguoiDung",
+            "sourceColumn": "MaNguoiDung",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "415529fa-add9-54a2-a0d5-ef42e9aaee06",
+            "isHidden": true
+          },
+          {
+            "name": "CoTrongTepNguon",
+            "sourceColumn": "CoTrongTepNguon",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "c49c48b3-37a5-56e0-80b5-5d16c6e51682"
+          },
+          {
+            "name": "VaiTro",
+            "sourceColumn": "VaiTro",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "b5895d4a-df84-5159-b284-df430879f05c"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "NguoiDung",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Nguon = Odbc.Query(\"Driver={MariaDB ODBC 3.2 Driver};SERVER=127.0.0.1;PORT=3306;DATABASE=lms_simulation;CHARSET=utf8mb4\", \"SELECT x.MaNguoiDung, x.CoTrongTepNguon, CASE WHEN v.gv=1 THEN 'GV' WHEN v.sv=1 THEN 'SV' ELSE 'Khác' END AS VaiTro FROM lms_simulation.NguoiDung x LEFT JOIN (SELECT MaNguoiDung, MAX(LaSinhVien) sv, MAX(LaGiangVien) gv FROM lms_simulation.GhiDanh GROUP BY MaNguoiDung) v ON v.MaNguoiDung=x.MaNguoiDung\", [CommandTimeout=#duration(0,0,3,0)]),",
+                "    DuLieu = Table.TransformColumnTypes(Nguon, {{\"MaNguoiDung\", Int64.Type}, {\"CoTrongTepNguon\", Int64.Type}, {\"VaiTro\", type text}}, \"vi-VN\")",
+                "in",
+                "    DuLieu"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "LopHocPhan",
+        "lineageTag": "acedf547-2f50-5d2d-a7ff-f715f53fc0f8",
+        "columns": [
+          {
+            "name": "MaLopHocPhan",
+            "sourceColumn": "MaLopHocPhan",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "b41dd942-963c-56f7-bbd9-d2f0fd419039"
+          },
+          {
+            "name": "TenLopHocPhan",
+            "sourceColumn": "TenLopHocPhan",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "9a4d02bc-8999-535e-a9e5-314c51d7545b"
+          },
+          {
+            "name": "TenVietTat",
+            "sourceColumn": "TenVietTat",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "d521ba0a-7c39-5251-94ae-4658832d3c88"
+          },
+          {
+            "name": "MaDanhMuc",
+            "sourceColumn": "MaDanhMuc",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "50dfcddd-e4db-5d07-8c93-ee1c19453a65"
+          },
+          {
+            "name": "TenDanhMuc",
+            "sourceColumn": "TenDanhMuc",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "087d3020-0499-5837-979b-319e0a611ef4"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "LopHocPhan",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Nguon = Odbc.Query(\"Driver={MariaDB ODBC 3.2 Driver};SERVER=127.0.0.1;PORT=3306;DATABASE=lms_simulation;CHARSET=utf8mb4\", \"SELECT x.MaLopHocPhan, x.TenLopHocPhan, x.TenVietTat, x.MaDanhMuc, x.TenDanhMuc FROM lms_simulation.LopHocPhan x \", [CommandTimeout=#duration(0,0,3,0)]),",
+                "    DuLieu = Table.TransformColumnTypes(Nguon, {{\"MaLopHocPhan\", Int64.Type}, {\"TenLopHocPhan\", type text}, {\"TenVietTat\", type text}, {\"MaDanhMuc\", Int64.Type}, {\"TenDanhMuc\", type text}}, \"vi-VN\")",
+                "in",
+                "    DuLieu"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Lớp học phần",
+            "description": "Số lớp phân biệt trong danh mục.",
+            "expression": [
+              "// Số lớp phân biệt trong danh mục.",
+              "DISTINCTCOUNT('LopHocPhan'[MaLopHocPhan])"
+            ],
+            "lineageTag": "8dc5760d-e410-5798-bb47-eef6d57c0e6e",
+            "displayFolder": "LMS",
+            "formatString": "#,0"
+          }
+        ]
+      },
+      {
+        "name": "Ngay",
+        "lineageTag": "d49f9552-673e-55df-8443-31285f6f7cbb",
+        "columns": [
+          {
+            "name": "Ngay",
+            "sourceColumn": "Ngay",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "lineageTag": "99255f7d-6e0e-52c1-a8fe-2d8fad27ed7d",
+            "formatString": "dd/MM/yyyy"
+          },
+          {
+            "name": "Nam",
+            "sourceColumn": "Nam",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "f2b3d057-6f8b-5ee5-ae3d-7812b767ce19"
+          },
+          {
+            "name": "Quy",
+            "sourceColumn": "Quy",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "7d92d1a4-de7a-53cf-8874-046afcecbc7b"
+          },
+          {
+            "name": "Thang",
+            "sourceColumn": "Thang",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "d9cb82e1-fcfb-51ed-86a7-bac8610eff90"
+          },
+          {
+            "name": "NamThang",
+            "sourceColumn": "NamThang",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "bf7d0bfc-b754-5928-9afb-069dd572a331"
+          },
+          {
+            "name": "ThuTrongTuan",
+            "sourceColumn": "ThuTrongTuan",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "729b5aee-4379-5713-92dd-21b7ac712a32"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Ngay",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Nguon = Odbc.Query(\"Driver={MariaDB ODBC 3.2 Driver};SERVER=127.0.0.1;PORT=3306;DATABASE=lms_simulation;CHARSET=utf8mb4\", \"SELECT x.Ngay, x.Nam, x.Quy, x.Thang, x.NamThang, x.ThuTrongTuan FROM lms_simulation.Ngay x \", [CommandTimeout=#duration(0,0,3,0)]),",
+                "    DuLieu = Table.TransformColumnTypes(Nguon, {{\"Ngay\", type date}, {\"Nam\", Int64.Type}, {\"Quy\", Int64.Type}, {\"Thang\", Int64.Type}, {\"NamThang\", type text}, {\"ThuTrongTuan\", Int64.Type}}, \"vi-VN\")",
+                "in",
+                "    DuLieu"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Ngày tham chiếu",
+            "description": "Ngày hoạt động gần nhất của sinh viên trên toàn bộ dữ liệu.",
+            "expression": [
+              "// Ngày hoạt động gần nhất của sinh viên trên toàn bộ dữ liệu.",
+              "VAR Bai = CALCULATE(MAX('NopBai'[NgayCapNhat]), REMOVEFILTERS(), 'NopBai'[HocVienHopLe] = 1, 'NopBai'[LaBanMoiNhat] = 1, 'NopBai'[TrangThai] = \"submitted\" )\nVAR Thi = CALCULATE(MAX('LanLamQuiz'[NgayBatDau]), REMOVEFILTERS(), 'LanLamQuiz'[HocVienHopLe] = 1, 'LanLamQuiz'[LaXemThu] = 0)\nRETURN IF(ISBLANK(Bai), Thi, IF(ISBLANK(Thi), Bai, MAX(Bai, Thi)))"
+            ],
+            "lineageTag": "6701f714-8485-53e5-90c5-920c86aefe2e",
+            "displayFolder": "LMS",
+            "formatString": "dd/MM/yyyy"
+          },
+          {
+            "name": "Nhãn ngày dữ liệu",
+            "description": "Mốc dữ liệu của hàng thẻ, theo giờ Việt Nam.",
+            "expression": [
+              "// Mốc dữ liệu của hàng thẻ, theo giờ Việt Nam.",
+              "IF(ISBLANK([Ngày tham chiếu]), \"Chưa có hoạt động\", FORMAT([Ngày tham chiếu], \"dd/MM/yyyy\"))"
+            ],
+            "lineageTag": "38ce7587-f85a-5495-897d-21f8a844ae95",
+            "displayFolder": "LMS"
+          }
+        ]
+      },
+      {
+        "name": "HoatDong",
+        "lineageTag": "6f9be503-45a5-5894-aadc-f0295d946afb",
+        "columns": [
+          {
+            "name": "MaHoatDong",
+            "sourceColumn": "MaHoatDong",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "85add433-af6c-5c68-86bc-f40a5927b0e3",
+            "isHidden": true
+          },
+          {
+            "name": "MaLopHocPhan",
+            "sourceColumn": "MaLopHocPhan",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "f2786e97-a56a-5fd8-83dd-16bfc8173b3e"
+          },
+          {
+            "name": "LoaiHoatDong",
+            "sourceColumn": "LoaiHoatDong",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "e758d5f9-3f9b-50fb-9e14-1e1bf2f9d380"
+          },
+          {
+            "name": "TenHoatDong",
+            "sourceColumn": "TenHoatDong",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "f47d8eb0-9f12-5c53-b0e7-efb1a5bec14a"
+          },
+          {
+            "name": "TheoDoiHoanThanh",
+            "sourceColumn": "TheoDoiHoanThanh",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "e690f859-ff1e-57c8-ae8e-c96783b8a7f7"
+          },
+          {
+            "name": "HanNopGocEpoch",
+            "sourceColumn": "HanNopGocEpoch",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "7ccee866-20b5-5b19-805d-ba0141dd7c87",
+            "isHidden": true
+          },
+          {
+            "name": "DiemToiDaBaiTap",
+            "sourceColumn": "DiemToiDaBaiTap",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "9bdb075c-7374-5818-afb0-7c99c250209e"
+          },
+          {
+            "name": "NopTheoNhom",
+            "sourceColumn": "NopTheoNhom",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "d20a9846-b8ed-57ad-98ed-7b9097c913dc"
+          },
+          {
+            "name": "HanNopVN",
+            "sourceColumn": "HanNopVN",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "lineageTag": "b305bd72-3949-5fcf-a774-0c72b90960fa",
+            "formatString": "dd/MM/yyyy HH:mm:ss"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "HoatDong",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Nguon = Odbc.Query(\"Driver={MariaDB ODBC 3.2 Driver};SERVER=127.0.0.1;PORT=3306;DATABASE=lms_simulation;CHARSET=utf8mb4\", \"SELECT x.MaHoatDong, x.MaLopHocPhan, x.LoaiHoatDong, x.TenHoatDong, x.TheoDoiHoanThanh, x.HanNopGocEpoch, x.DiemToiDaBaiTap, x.NopTheoNhom, CASE WHEN x.HanNopGocEpoch>0 THEN TIMESTAMPADD(SECOND, x.HanNopGocEpoch, CAST('1970-01-01 07:00:00' AS DATETIME)) END AS HanNopVN FROM lms_simulation.HoatDong x \", [CommandTimeout=#duration(0,0,3,0)]),",
+                "    DuLieu = Table.TransformColumnTypes(Nguon, {{\"MaHoatDong\", Int64.Type}, {\"MaLopHocPhan\", Int64.Type}, {\"LoaiHoatDong\", type text}, {\"TenHoatDong\", type text}, {\"TheoDoiHoanThanh\", Int64.Type}, {\"HanNopGocEpoch\", Int64.Type}, {\"DiemToiDaBaiTap\", type number}, {\"NopTheoNhom\", Int64.Type}, {\"HanNopVN\", type datetime}}, \"vi-VN\")",
+                "in",
+                "    DuLieu"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Hoạt động LMS",
+            "description": "Bỏ 173 liên kết tổng kết và thủ công của bản nền.",
+            "expression": [
+              "// Bỏ 173 liên kết tổng kết và thủ công của bản nền.",
+              "CALCULATE(COUNTROWS('HoatDong'), NOT ('HoatDong'[LoaiHoatDong] IN { \"course\", \"manual\" }))"
+            ],
+            "lineageTag": "b7dd1e33-9bdc-5e58-9e77-e9ce6ad32797",
+            "displayFolder": "LMS",
+            "formatString": "#,0"
+          }
+        ]
+      },
+      {
+        "name": "GhiDanh",
+        "lineageTag": "d7d4a3ea-da1c-5f04-ae05-f223d7653a3d",
+        "columns": [
+          {
+            "name": "MaGhiDanh",
+            "sourceColumn": "MaGhiDanh",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "1c1265e4-374c-51fd-96b8-ff8bb60dcf7e",
+            "isHidden": true
+          },
+          {
+            "name": "MaNguoiDung",
+            "sourceColumn": "MaNguoiDung",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "f223cae1-3eb7-5d5b-ab69-33e63be55d3c",
+            "isHidden": true
+          },
+          {
+            "name": "MaLopHocPhan",
+            "sourceColumn": "MaLopHocPhan",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "3e6fe432-a4d4-592b-91f2-d28d8ee36cb7"
+          },
+          {
+            "name": "LaSinhVien",
+            "sourceColumn": "LaSinhVien",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "96edb5c2-4648-5e98-97c9-c3b60d225dc3"
+          },
+          {
+            "name": "LaGiangVien",
+            "sourceColumn": "LaGiangVien",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "c4797bc6-dd34-5197-b6b1-7f89b4f1f219"
+          },
+          {
+            "name": "SoPhuongThucGhiDanh",
+            "sourceColumn": "SoPhuongThucGhiDanh",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "f4c241a0-989d-595d-b248-df12ac1477ad"
+          },
+          {
+            "name": "CoGhiDanhHoatDong",
+            "sourceColumn": "CoGhiDanhHoatDong",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "ec547d21-a51f-5dfd-b877-77d494d6f31f"
+          },
+          {
+            "name": "NgayGhiDanh",
+            "sourceColumn": "NgayGhiDanh",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "lineageTag": "a42fd349-56d1-5ca9-bd86-87ca1b0ed208",
+            "formatString": "dd/MM/yyyy"
+          },
+          {
+            "name": "ThoiDiemGhiDanhEpoch",
+            "sourceColumn": "ThoiDiemGhiDanhEpoch",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "2f33b42f-69a5-5a6f-964c-073eabfe727f",
+            "isHidden": true
+          },
+          {
+            "name": "ThoiDiemBatDauEpoch",
+            "sourceColumn": "ThoiDiemBatDauEpoch",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "c2f4b114-c4d1-5734-87e8-fd399b6094e2",
+            "isHidden": true
+          },
+          {
+            "name": "ThoiDiemKetThucEpoch",
+            "sourceColumn": "ThoiDiemKetThucEpoch",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "e309249a-a8c5-5353-9874-a6ccbfb8c292",
+            "isHidden": true
+          },
+          {
+            "name": "HocVienHopLe",
+            "sourceColumn": "HocVienHopLe",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "d55086d2-b48a-5c85-8ef9-0851c35610bc"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "GhiDanh",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Nguon = Odbc.Query(\"Driver={MariaDB ODBC 3.2 Driver};SERVER=127.0.0.1;PORT=3306;DATABASE=lms_simulation;CHARSET=utf8mb4\", \"SELECT x.MaGhiDanh, x.MaNguoiDung, x.MaLopHocPhan, x.LaSinhVien, x.LaGiangVien, x.SoPhuongThucGhiDanh, x.CoGhiDanhHoatDong, x.NgayGhiDanh, x.ThoiDiemGhiDanhEpoch, x.ThoiDiemBatDauEpoch, x.ThoiDiemKetThucEpoch, CASE WHEN x.LaSinhVien=1 AND NOT EXISTS (SELECT 1 FROM lms_simulation.GhiDanh gv WHERE gv.MaNguoiDung=x.MaNguoiDung AND gv.LaGiangVien=1) THEN 1 ELSE 0 END AS HocVienHopLe FROM lms_simulation.GhiDanh x \", [CommandTimeout=#duration(0,0,3,0)]),",
+                "    DuLieu = Table.TransformColumnTypes(Nguon, {{\"MaGhiDanh\", Int64.Type}, {\"MaNguoiDung\", Int64.Type}, {\"MaLopHocPhan\", Int64.Type}, {\"LaSinhVien\", Int64.Type}, {\"LaGiangVien\", Int64.Type}, {\"SoPhuongThucGhiDanh\", Int64.Type}, {\"CoGhiDanhHoatDong\", Int64.Type}, {\"NgayGhiDanh\", type date}, {\"ThoiDiemGhiDanhEpoch\", Int64.Type}, {\"ThoiDiemBatDauEpoch\", Int64.Type}, {\"ThoiDiemKetThucEpoch\", Int64.Type}, {\"HocVienHopLe\", Int64.Type}}, \"vi-VN\")",
+                "in",
+                "    DuLieu"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Sinh viên ghi danh",
+            "description": "Tính một lần mỗi sinh viên. Ưu tiên vai trò giảng viên trên toàn LMS.",
+            "expression": [
+              "// Tính một lần mỗi sinh viên. Ưu tiên vai trò giảng viên trên toàn LMS.",
+              "CALCULATE(DISTINCTCOUNT('GhiDanh'[MaNguoiDung]), 'GhiDanh'[HocVienHopLe] = 1)"
+            ],
+            "lineageTag": "67f16d5c-4bb5-5ab9-b7fe-562cff56baa5",
+            "displayFolder": "LMS",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Giảng viên",
+            "description": "Người có ít nhất một lượt giảng dạy.",
+            "expression": [
+              "// Người có ít nhất một lượt giảng dạy.",
+              "CALCULATE(DISTINCTCOUNT('GhiDanh'[MaNguoiDung]), 'GhiDanh'[LaGiangVien] = 1)"
+            ],
+            "lineageTag": "94f1b18e-c4b3-5f03-bc9a-e047050032b8",
+            "displayFolder": "LMS",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Lượt ghi danh sinh viên",
+            "description": "Mỗi cặp sinh viên và lớp chỉ có một dòng ghi danh.",
+            "expression": [
+              "// Mỗi cặp sinh viên và lớp chỉ có một dòng ghi danh.",
+              "CALCULATE(COUNTROWS('GhiDanh'), 'GhiDanh'[HocVienHopLe] = 1)"
+            ],
+            "lineageTag": "11ec3e1c-6af8-5ac1-9b22-d251d060a377",
+            "displayFolder": "LMS",
+            "formatString": "#,0"
+          }
+        ]
+      },
+      {
+        "name": "NopBai",
+        "lineageTag": "69b1910c-5350-598e-bc46-48f8363c2985",
+        "columns": [
+          {
+            "name": "MaBanNop",
+            "sourceColumn": "MaBanNop",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "c1d7dbda-e044-5f36-b719-6ec692bcbedd",
+            "isHidden": true
+          },
+          {
+            "name": "MaHoatDong",
+            "sourceColumn": "MaHoatDong",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "3fb2a317-1677-59f8-9ea7-116f235e7182",
+            "isHidden": true
+          },
+          {
+            "name": "MaNguoiDung",
+            "sourceColumn": "MaNguoiDung",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "4b00e090-d62f-5159-9195-83aa7d3e0db3",
+            "isHidden": true
+          },
+          {
+            "name": "MaNhomNguon",
+            "sourceColumn": "MaNhomNguon",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "41037c06-eeef-5d7b-a5f6-d7a84ac14004",
+            "isHidden": true
+          },
+          {
+            "name": "LaSinhVien",
+            "sourceColumn": "LaSinhVien",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "608fc707-e4cb-5f6b-add2-c651845d47a1"
+          },
+          {
+            "name": "TrangThai",
+            "sourceColumn": "TrangThai",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "106d90e0-1250-5bec-ab90-af1c226b8173"
+          },
+          {
+            "name": "LanNop",
+            "sourceColumn": "LanNop",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "c13f3f30-cb20-5b72-9268-74b055052b6d"
+          },
+          {
+            "name": "LaBanMoiNhat",
+            "sourceColumn": "LaBanMoiNhat",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "f669b3b3-ca28-5b96-aa32-42d0fc29deed"
+          },
+          {
+            "name": "ThoiDiemTaoEpoch",
+            "sourceColumn": "ThoiDiemTaoEpoch",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "77f87f94-950c-5f37-8b68-aba65bdbb9f5",
+            "isHidden": true
+          },
+          {
+            "name": "ThoiDiemCapNhatEpoch",
+            "sourceColumn": "ThoiDiemCapNhatEpoch",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "c45dfaa3-8a8a-56cf-bb57-c8657a2ab865",
+            "isHidden": true
+          },
+          {
+            "name": "NgayCapNhat",
+            "sourceColumn": "NgayCapNhat",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "lineageTag": "11ae49d8-ced6-502e-bcc2-02c5acb56a6e",
+            "formatString": "dd/MM/yyyy"
+          },
+          {
+            "name": "NhanXetHanGoc",
+            "sourceColumn": "NhanXetHanGoc",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "b667c6f7-9992-56ce-838f-54f08fc2cbab"
+          },
+          {
+            "name": "HocVienHopLe",
+            "sourceColumn": "HocVienHopLe",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "1fb6d6ad-c57c-5d9b-bedb-ed29f8948e06"
+          },
+          {
+            "name": "LucNopVN",
+            "sourceColumn": "LucNopVN",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "lineageTag": "7c526c07-9d3d-55ea-afe1-230b65ddda63",
+            "formatString": "dd/MM/yyyy HH:mm:ss"
+          },
+          {
+            "name": "ChenhLechHanGiay",
+            "sourceColumn": "ChenhLechHanGiay",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "af79f522-0e7d-52ac-90fd-646078a1597b"
+          },
+          {
+            "name": "ThoiGianChamNgay",
+            "sourceColumn": "ThoiGianChamNgay",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "561041aa-b057-5e7b-9088-d42cde032a7a"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "NopBai",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Nguon = Odbc.Query(\"Driver={MariaDB ODBC 3.2 Driver};SERVER=127.0.0.1;PORT=3306;DATABASE=lms_simulation;CHARSET=utf8mb4\", \"SELECT x.MaBanNop, x.MaHoatDong, x.MaNguoiDung, x.MaNhomNguon, x.LaSinhVien, x.TrangThai, x.LanNop, x.LaBanMoiNhat, x.ThoiDiemTaoEpoch, x.ThoiDiemCapNhatEpoch, x.NgayCapNhat, x.NhanXetHanGoc, CASE WHEN x.LaSinhVien=1 AND NOT EXISTS (SELECT 1 FROM lms_simulation.GhiDanh gv WHERE gv.MaNguoiDung=x.MaNguoiDung AND gv.LaGiangVien=1) AND EXISTS (SELECT 1 FROM lms_simulation.GhiDanh g WHERE g.MaNguoiDung=x.MaNguoiDung AND g.MaLopHocPhan=h.MaLopHocPhan AND g.LaSinhVien=1) THEN 1 ELSE 0 END AS HocVienHopLe, CASE WHEN x.ThoiDiemCapNhatEpoch>0 THEN TIMESTAMPADD(SECOND, x.ThoiDiemCapNhatEpoch, CAST('1970-01-01 07:00:00' AS DATETIME)) END AS LucNopVN, CASE WHEN h.HanNopGocEpoch>0 AND x.TrangThai='submitted' THEN h.HanNopGocEpoch-x.ThoiDiemCapNhatEpoch END AS ChenhLechHanGiay, CASE WHEN x.TrangThai='submitted' AND x.LaBanMoiNhat=1 AND z.Cham>=x.ThoiDiemCapNhatEpoch THEN (z.Cham-x.ThoiDiemCapNhatEpoch)/86400.0 END AS ThoiGianChamNgay FROM lms_simulation.NopBai x JOIN lms_simulation.HoatDong h ON h.MaHoatDong=x.MaHoatDong#(lf)LEFT JOIN (#(lf) SELECT m.MaHoatDong,d.MaNguoiDung,MAX(d.ThoiDiemCapNhatEpoch) AS Cham#(lf) FROM lms_simulation.Diem d JOIN lms_simulation.MucDiem m ON m.MaMucDiem=d.MaMucDiem#(lf) WHERE m.LoaiMucDiem='mod' AND m.LoaiHoatDongNguon='assign' AND m.KieuDiem=1#(lf) AND d.NguonDiem<>'ChuaCham' AND d.BiLoaiTru=0 AND d.AnDiemNguon=0 AND m.AnDiemNguon=0#(lf) GROUP BY m.MaHoatDong,d.MaNguoiDung#(lf)) z ON z.MaHoatDong=x.MaHoatDong AND z.MaNguoiDung=x.MaNguoiDung\", [CommandTimeout=#duration(0,0,3,0)]),",
+                "    DuLieu = Table.TransformColumnTypes(Nguon, {{\"MaBanNop\", Int64.Type}, {\"MaHoatDong\", Int64.Type}, {\"MaNguoiDung\", Int64.Type}, {\"MaNhomNguon\", Int64.Type}, {\"LaSinhVien\", Int64.Type}, {\"TrangThai\", type text}, {\"LanNop\", Int64.Type}, {\"LaBanMoiNhat\", Int64.Type}, {\"ThoiDiemTaoEpoch\", Int64.Type}, {\"ThoiDiemCapNhatEpoch\", Int64.Type}, {\"NgayCapNhat\", type date}, {\"NhanXetHanGoc\", type text}, {\"HocVienHopLe\", Int64.Type}, {\"LucNopVN\", type datetime}, {\"ChenhLechHanGiay\", Int64.Type}, {\"ThoiGianChamNgay\", type number}}, \"vi-VN\")",
+                "in",
+                "    DuLieu"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Bản nộp đã gửi",
+            "description": "Chỉ tính bản cuối đã gửi của sinh viên hợp lệ.",
+            "expression": [
+              "// Chỉ tính bản cuối đã gửi của sinh viên hợp lệ.",
+              "CALCULATE(COUNTROWS('NopBai'), 'NopBai'[HocVienHopLe] = 1, 'NopBai'[LaBanMoiNhat] = 1, 'NopBai'[TrangThai] = \"submitted\" )"
+            ],
+            "lineageTag": "7d970d95-b3a2-5525-a2e4-fabf20e2ad5d",
+            "displayFolder": "LMS",
+            "formatString": "#,0"
+          },
+          {
+            "name": "SV hoạt động",
+            "description": "Hợp hai tập mã sinh viên theo ngữ cảnh ngày và lớp, không đếm hai lần.",
+            "expression": [
+              "// Hợp hai tập mã sinh viên theo ngữ cảnh ngày và lớp, không đếm hai lần.",
+              "VAR Bai = CALCULATETABLE(VALUES('NopBai'[MaNguoiDung]), 'NopBai'[HocVienHopLe] = 1, 'NopBai'[LaBanMoiNhat] = 1, 'NopBai'[TrangThai] = \"submitted\" )\nVAR Thi = CALCULATETABLE(VALUES('LanLamQuiz'[MaNguoiDung]), 'LanLamQuiz'[HocVienHopLe] = 1, 'LanLamQuiz'[LaXemThu] = 0)\nRETURN COUNTROWS(DISTINCT(UNION(Bai, Thi)))"
+            ],
+            "lineageTag": "eaa0dabe-2be1-5244-a816-06397bca8934",
+            "displayFolder": "LMS",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Tỷ lệ đúng hạn",
+            "description": "Chỉ so sánh bài có hạn gốc dương. Nộp đúng giây cuối vẫn đúng hạn.",
+            "expression": [
+              "// Chỉ so sánh bài có hạn gốc dương. Nộp đúng giây cuối vẫn đúng hạn.",
+              "VAR CoHan = CALCULATE([Bản nộp đã gửi], NOT ISBLANK('NopBai'[ChenhLechHanGiay]))\nVAR DungHan = CALCULATE([Bản nộp đã gửi], NOT ISBLANK('NopBai'[ChenhLechHanGiay]) && 'NopBai'[ChenhLechHanGiay] >= 0)\nRETURN DIVIDE(COALESCE(DungHan,0), CoHan)"
+            ],
+            "lineageTag": "d4757cb6-922f-5a8e-a697-c1ca778c8c22",
+            "displayFolder": "LMS",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Trung vị ngày chấm",
+            "description": "Thời điểm cập nhật có thể muộn hơn lần chấm đầu. Bỏ khoảng âm và dòng chờ.",
+            "expression": [
+              "// Thời điểm cập nhật có thể muộn hơn lần chấm đầu. Bỏ khoảng âm và dòng chờ.",
+              "CALCULATE(MEDIAN('NopBai'[ThoiGianChamNgay]), 'NopBai'[HocVienHopLe] = 1, 'NopBai'[LaBanMoiNhat] = 1, 'NopBai'[TrangThai] = \"submitted\" )"
+            ],
+            "lineageTag": "a7d49ba0-b46d-5aa4-aa62-7b314bbd901f",
+            "displayFolder": "LMS",
+            "formatString": "0.0"
+          }
+        ]
+      },
+      {
+        "name": "LanLamQuiz",
+        "lineageTag": "fbbadc59-5c34-5165-9acc-e2048318bf3b",
+        "columns": [
+          {
+            "name": "MaLanLam",
+            "sourceColumn": "MaLanLam",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "40da9ea5-7fd7-580d-aace-42dc8ee3e86e",
+            "isHidden": true
+          },
+          {
+            "name": "MaHoatDong",
+            "sourceColumn": "MaHoatDong",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "a11c94ad-07f9-58bc-8e31-4d10866f505e",
+            "isHidden": true
+          },
+          {
+            "name": "MaNguoiDung",
+            "sourceColumn": "MaNguoiDung",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "a3028f25-a082-53c3-9c19-6e87ecfcc6c3",
+            "isHidden": true
+          },
+          {
+            "name": "LaSinhVien",
+            "sourceColumn": "LaSinhVien",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "b5b1ff2d-6c63-5545-b065-63f11b728e5e"
+          },
+          {
+            "name": "SoLanLam",
+            "sourceColumn": "SoLanLam",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "6e1ed690-4128-5a9a-aec5-0a9b36949030"
+          },
+          {
+            "name": "LaXemThu",
+            "sourceColumn": "LaXemThu",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "4cff567e-2628-5504-8bca-252a3ed1fbdd"
+          },
+          {
+            "name": "TrangThai",
+            "sourceColumn": "TrangThai",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "431ed434-2463-5044-8ab3-d193837bfe1c"
+          },
+          {
+            "name": "TongDiemTho",
+            "sourceColumn": "TongDiemTho",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "15a25bbc-9f71-555d-89c0-f0c8ef93acc7"
+          },
+          {
+            "name": "ThoiDiemBatDauEpoch",
+            "sourceColumn": "ThoiDiemBatDauEpoch",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "a918ce61-e2ad-51c7-87f7-7662ba30a1ff",
+            "isHidden": true
+          },
+          {
+            "name": "ThoiDiemKetThucEpoch",
+            "sourceColumn": "ThoiDiemKetThucEpoch",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "e13b31c6-28f6-54be-bec0-87ec2b1eb263",
+            "isHidden": true
+          },
+          {
+            "name": "NgayBatDau",
+            "sourceColumn": "NgayBatDau",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "lineageTag": "93bdb88d-e9a2-5123-bb09-1816f47e1881",
+            "formatString": "dd/MM/yyyy"
+          },
+          {
+            "name": "HocVienHopLe",
+            "sourceColumn": "HocVienHopLe",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "556a0d14-606f-5e56-b1a9-5a51164e8c5f"
+          },
+          {
+            "name": "BatDauVN",
+            "sourceColumn": "BatDauVN",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "lineageTag": "e21b2619-4a06-55d7-829e-022407d81808",
+            "formatString": "dd/MM/yyyy HH:mm:ss"
+          },
+          {
+            "name": "KetThucVN",
+            "sourceColumn": "KetThucVN",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "lineageTag": "be76c2c0-cc9b-5f36-bac5-ee12ec8642f5",
+            "formatString": "dd/MM/yyyy HH:mm:ss"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "LanLamQuiz",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Nguon = Odbc.Query(\"Driver={MariaDB ODBC 3.2 Driver};SERVER=127.0.0.1;PORT=3306;DATABASE=lms_simulation;CHARSET=utf8mb4\", \"SELECT x.MaLanLam, x.MaHoatDong, x.MaNguoiDung, x.LaSinhVien, x.SoLanLam, x.LaXemThu, x.TrangThai, x.TongDiemTho, x.ThoiDiemBatDauEpoch, x.ThoiDiemKetThucEpoch, x.NgayBatDau, CASE WHEN x.LaSinhVien=1 AND NOT EXISTS (SELECT 1 FROM lms_simulation.GhiDanh gv WHERE gv.MaNguoiDung=x.MaNguoiDung AND gv.LaGiangVien=1) AND EXISTS (SELECT 1 FROM lms_simulation.GhiDanh g WHERE g.MaNguoiDung=x.MaNguoiDung AND g.MaLopHocPhan=h.MaLopHocPhan AND g.LaSinhVien=1) THEN 1 ELSE 0 END AS HocVienHopLe, CASE WHEN x.ThoiDiemBatDauEpoch>0 THEN TIMESTAMPADD(SECOND, x.ThoiDiemBatDauEpoch, CAST('1970-01-01 07:00:00' AS DATETIME)) END AS BatDauVN, CASE WHEN x.ThoiDiemKetThucEpoch>0 THEN TIMESTAMPADD(SECOND, x.ThoiDiemKetThucEpoch, CAST('1970-01-01 07:00:00' AS DATETIME)) END AS KetThucVN FROM lms_simulation.LanLamQuiz x JOIN lms_simulation.HoatDong h ON h.MaHoatDong=x.MaHoatDong\", [CommandTimeout=#duration(0,0,3,0)]),",
+                "    DuLieu = Table.TransformColumnTypes(Nguon, {{\"MaLanLam\", Int64.Type}, {\"MaHoatDong\", Int64.Type}, {\"MaNguoiDung\", Int64.Type}, {\"LaSinhVien\", Int64.Type}, {\"SoLanLam\", Int64.Type}, {\"LaXemThu\", Int64.Type}, {\"TrangThai\", type text}, {\"TongDiemTho\", type number}, {\"ThoiDiemBatDauEpoch\", Int64.Type}, {\"ThoiDiemKetThucEpoch\", Int64.Type}, {\"NgayBatDau\", type date}, {\"HocVienHopLe\", Int64.Type}, {\"BatDauVN\", type datetime}, {\"KetThucVN\", type datetime}}, \"vi-VN\")",
+                "in",
+                "    DuLieu"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Lượt Quiz kết thúc",
+            "description": "Chỉ tính lượt hoàn thành của sinh viên, bỏ lượt xem thử.",
+            "expression": [
+              "// Chỉ tính lượt hoàn thành của sinh viên, bỏ lượt xem thử.",
+              "CALCULATE(COUNTROWS('LanLamQuiz'), 'LanLamQuiz'[HocVienHopLe] = 1, 'LanLamQuiz'[LaXemThu] = 0, 'LanLamQuiz'[TrangThai] = \"finished\")"
+            ],
+            "lineageTag": "bebd4dff-90c9-5054-af16-5d0016f4312b",
+            "displayFolder": "LMS",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Tỷ lệ hoàn thành Quiz",
+            "description": "Tử số là lượt hoàn thành, mẫu số gồm cả lượt đang làm hợp lệ.",
+            "expression": [
+              "// Tử số là lượt hoàn thành, mẫu số gồm cả lượt đang làm hợp lệ.",
+              "DIVIDE(COALESCE([Lượt Quiz kết thúc],0), CALCULATE(COUNTROWS('LanLamQuiz'), 'LanLamQuiz'[HocVienHopLe] = 1, 'LanLamQuiz'[LaXemThu] = 0))"
+            ],
+            "lineageTag": "1225f517-c2f0-5ff7-8954-25ead51e8059",
+            "displayFolder": "LMS",
+            "formatString": "0.0%"
+          }
+        ]
+      },
+      {
+        "name": "MucDiem",
+        "lineageTag": "71b35921-c9af-5c3d-afbf-089652931ef9",
+        "columns": [
+          {
+            "name": "MaMucDiem",
+            "sourceColumn": "MaMucDiem",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "5e5785b6-f28d-589f-9a12-88462c7685d2",
+            "isHidden": true
+          },
+          {
+            "name": "MaLopHocPhan",
+            "sourceColumn": "MaLopHocPhan",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "a39b3fcd-0aba-59cf-becb-ab5134064a23"
+          },
+          {
+            "name": "MaHoatDong",
+            "sourceColumn": "MaHoatDong",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "972a70c3-6859-5dbf-b8e3-e97225e77b1f",
+            "isHidden": true
+          },
+          {
+            "name": "TenMucDiem",
+            "sourceColumn": "TenMucDiem",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "975220c3-7431-5f92-9fbf-f4d0481163fa"
+          },
+          {
+            "name": "LoaiMucDiem",
+            "sourceColumn": "LoaiMucDiem",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "4e5ce131-831c-53b0-bf28-e77adcf68b16"
+          },
+          {
+            "name": "LoaiHoatDongNguon",
+            "sourceColumn": "LoaiHoatDongNguon",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "14ffc97a-d3a1-5412-8592-8dd24e5118a2"
+          },
+          {
+            "name": "KieuDiem",
+            "sourceColumn": "KieuDiem",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "36d61053-d4bb-50bf-aa92-d97d3fd11c71"
+          },
+          {
+            "name": "DiemToiThieu",
+            "sourceColumn": "DiemToiThieu",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "7c4c08b3-5355-52c0-ad80-04adb57b23d0"
+          },
+          {
+            "name": "DiemToiDa",
+            "sourceColumn": "DiemToiDa",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "13bba20f-678b-5b09-89f9-6cdc80cfa77b"
+          },
+          {
+            "name": "NguongDatNguon",
+            "sourceColumn": "NguongDatNguon",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "4ed86f2f-0777-5f6c-bd86-22c742988048"
+          },
+          {
+            "name": "AnDiemNguon",
+            "sourceColumn": "AnDiemNguon",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "6f438781-212f-50cb-9939-267ee24381d7"
+          },
+          {
+            "name": "CanCapNhatNguon",
+            "sourceColumn": "CanCapNhatNguon",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "135fd56a-10ac-5862-86a0-fd9bc63c2670"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "MucDiem",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Nguon = Odbc.Query(\"Driver={MariaDB ODBC 3.2 Driver};SERVER=127.0.0.1;PORT=3306;DATABASE=lms_simulation;CHARSET=utf8mb4\", \"SELECT x.MaMucDiem, x.MaLopHocPhan, x.MaHoatDong, x.TenMucDiem, x.LoaiMucDiem, x.LoaiHoatDongNguon, x.KieuDiem, x.DiemToiThieu, x.DiemToiDa, x.NguongDatNguon, x.AnDiemNguon, x.CanCapNhatNguon FROM lms_simulation.MucDiem x \", [CommandTimeout=#duration(0,0,3,0)]),",
+                "    DuLieu = Table.TransformColumnTypes(Nguon, {{\"MaMucDiem\", Int64.Type}, {\"MaLopHocPhan\", Int64.Type}, {\"MaHoatDong\", Int64.Type}, {\"TenMucDiem\", type text}, {\"LoaiMucDiem\", type text}, {\"LoaiHoatDongNguon\", type text}, {\"KieuDiem\", Int64.Type}, {\"DiemToiThieu\", type number}, {\"DiemToiDa\", type number}, {\"NguongDatNguon\", type number}, {\"AnDiemNguon\", Int64.Type}, {\"CanCapNhatNguon\", Int64.Type}}, \"vi-VN\")",
+                "in",
+                "    DuLieu"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Diem",
+        "lineageTag": "ab4fca92-4437-5a60-8283-508d050f1886",
+        "columns": [
+          {
+            "name": "MaBanGhiDiem",
+            "sourceColumn": "MaBanGhiDiem",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "de5d1183-b0fc-5b90-8fb0-afcb433151fb",
+            "isHidden": true
+          },
+          {
+            "name": "MaMucDiem",
+            "sourceColumn": "MaMucDiem",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "2c2b64e5-81bb-5b88-9ac5-c55868103f77",
+            "isHidden": true
+          },
+          {
+            "name": "MaNguoiDung",
+            "sourceColumn": "MaNguoiDung",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "4458cfd5-38ca-5d53-891e-4c144758ae33",
+            "isHidden": true
+          },
+          {
+            "name": "LaSinhVien",
+            "sourceColumn": "LaSinhVien",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "e890ae5b-27b0-5a0d-a715-97747fe26866"
+          },
+          {
+            "name": "DiemChinhThuc",
+            "sourceColumn": "DiemChinhThuc",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "efa2fcf3-dfa7-5244-8fbe-b2ccf3ed2b4e"
+          },
+          {
+            "name": "DiemQuyDoi10",
+            "sourceColumn": "DiemQuyDoi10",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "8c0cbad0-1f74-57e0-8723-10f2f1f70fd0"
+          },
+          {
+            "name": "BiLoaiTru",
+            "sourceColumn": "BiLoaiTru",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "5f9e0b50-7bea-5b31-98ea-0a4e1080fd61"
+          },
+          {
+            "name": "AnDiemNguon",
+            "sourceColumn": "AnDiemNguon",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "40a31de5-ca6b-5d3b-845c-837cfca20891"
+          },
+          {
+            "name": "ThoiDiemCapNhatEpoch",
+            "sourceColumn": "ThoiDiemCapNhatEpoch",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "72636642-b820-5af8-ad4c-07bd387f617c",
+            "isHidden": true
+          },
+          {
+            "name": "NgayCapNhat",
+            "sourceColumn": "NgayCapNhat",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "lineageTag": "fa7aa24d-30a8-53cc-b288-e32772739eb5",
+            "formatString": "dd/MM/yyyy"
+          },
+          {
+            "name": "NguonDiem",
+            "sourceColumn": "NguonDiem",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "f64d6929-a481-56ce-8a3c-5140ad3ca090"
+          },
+          {
+            "name": "HocVienHopLe",
+            "sourceColumn": "HocVienHopLe",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "e6db02db-1642-54c7-9369-193f60ad37e4"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Diem",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Nguon = Odbc.Query(\"Driver={MariaDB ODBC 3.2 Driver};SERVER=127.0.0.1;PORT=3306;DATABASE=lms_simulation;CHARSET=utf8mb4\", \"SELECT x.MaBanGhiDiem, x.MaMucDiem, x.MaNguoiDung, x.LaSinhVien, x.DiemChinhThuc, x.DiemQuyDoi10, x.BiLoaiTru, x.AnDiemNguon, x.ThoiDiemCapNhatEpoch, x.NgayCapNhat, x.NguonDiem, CASE WHEN x.LaSinhVien=1 AND NOT EXISTS (SELECT 1 FROM lms_simulation.GhiDanh gv WHERE gv.MaNguoiDung=x.MaNguoiDung AND gv.LaGiangVien=1) AND EXISTS (SELECT 1 FROM lms_simulation.GhiDanh g WHERE g.MaNguoiDung=x.MaNguoiDung AND g.MaLopHocPhan=h.MaLopHocPhan AND g.LaSinhVien=1) THEN 1 ELSE 0 END AS HocVienHopLe FROM lms_simulation.Diem x JOIN lms_simulation.MucDiem h ON h.MaMucDiem=x.MaMucDiem\", [CommandTimeout=#duration(0,0,3,0)]),",
+                "    DuLieu = Table.TransformColumnTypes(Nguon, {{\"MaBanGhiDiem\", Int64.Type}, {\"MaMucDiem\", Int64.Type}, {\"MaNguoiDung\", Int64.Type}, {\"LaSinhVien\", Int64.Type}, {\"DiemChinhThuc\", type number}, {\"DiemQuyDoi10\", type number}, {\"BiLoaiTru\", Int64.Type}, {\"AnDiemNguon\", Int64.Type}, {\"ThoiDiemCapNhatEpoch\", Int64.Type}, {\"NgayCapNhat\", type date}, {\"NguonDiem\", type text}, {\"HocVienHopLe\", Int64.Type}}, \"vi-VN\")",
+                "in",
+                "    DuLieu"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Điểm tổng trung bình",
+            "description": "Điểm tổng theo thang 10. Dùng bộ lọc NguonDiem để tách LMS và giả lập.",
+            "expression": [
+              "// Điểm tổng theo thang 10. Dùng bộ lọc NguonDiem để tách LMS và giả lập.",
+              "CALCULATE(AVERAGE('Diem'[DiemQuyDoi10]), 'Diem'[HocVienHopLe]=1, 'Diem'[BiLoaiTru]=0, 'Diem'[AnDiemNguon]=0, 'MucDiem'[AnDiemNguon]=0, 'MucDiem'[LoaiMucDiem]=\"course\", KEEPFILTERS('Diem'[NguonDiem]<>\"ChuaCham\"))"
+            ],
+            "lineageTag": "6a2aaf84-17c9-5a44-9346-38bd2f145472",
+            "displayFolder": "LMS",
+            "formatString": "0.00"
+          }
+        ]
+      },
+      {
+        "name": "ThongTinDuLieu",
+        "lineageTag": "1d55c575-0ce2-50f9-82c5-e462731bdc1c",
+        "columns": [
+          {
+            "name": "MaThongTin",
+            "sourceColumn": "MaThongTin",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "e5aa6c7d-c704-55c8-89bf-bf58a9d0ce96",
+            "isHidden": true
+          },
+          {
+            "name": "ChuDe",
+            "sourceColumn": "ChuDe",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "6ab8078d-0373-59a6-a28e-ebdcac6ae0b0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "ThongTinDuLieu",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Nguon = Odbc.Query(\"Driver={MariaDB ODBC 3.2 Driver};SERVER=127.0.0.1;PORT=3306;DATABASE=lms_simulation;CHARSET=utf8mb4\", \"SELECT x.MaThongTin, x.ChuDe FROM lms_simulation.ThongTinDuLieu x \", [CommandTimeout=#duration(0,0,3,0)]),",
+                "    DuLieu = Table.TransformColumnTypes(Nguon, {{\"MaThongTin\", Int64.Type}, {\"ChuDe\", type text}}, \"vi-VN\")",
+                "in",
+                "    DuLieu"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "549e0d4d-d746-5688-bcb5-3fb3d96412ae",
+        "fromTable": "HoatDong",
+        "fromColumn": "MaLopHocPhan",
+        "toTable": "LopHocPhan",
+        "toColumn": "MaLopHocPhan",
+        "crossFilteringBehavior": "oneDirection",
+        "fromCardinality": "many",
+        "toCardinality": "one"
+      },
+      {
+        "name": "884187d7-0a84-55ca-adc0-85831113b019",
+        "fromTable": "GhiDanh",
+        "fromColumn": "MaLopHocPhan",
+        "toTable": "LopHocPhan",
+        "toColumn": "MaLopHocPhan",
+        "crossFilteringBehavior": "oneDirection",
+        "fromCardinality": "many",
+        "toCardinality": "one"
+      },
+      {
+        "name": "b49b33e5-bed5-5dcb-83f2-53dce4108be0",
+        "fromTable": "MucDiem",
+        "fromColumn": "MaHoatDong",
+        "toTable": "HoatDong",
+        "toColumn": "MaHoatDong",
+        "crossFilteringBehavior": "oneDirection",
+        "fromCardinality": "many",
+        "toCardinality": "one"
+      },
+      {
+        "name": "54f0169d-5fdf-53b8-b8c4-a72a7ee27296",
+        "fromTable": "NopBai",
+        "fromColumn": "MaHoatDong",
+        "toTable": "HoatDong",
+        "toColumn": "MaHoatDong",
+        "crossFilteringBehavior": "oneDirection",
+        "fromCardinality": "many",
+        "toCardinality": "one"
+      },
+      {
+        "name": "b8281e12-aa87-5cfb-afbe-12f4f8e8c373",
+        "fromTable": "LanLamQuiz",
+        "fromColumn": "MaHoatDong",
+        "toTable": "HoatDong",
+        "toColumn": "MaHoatDong",
+        "crossFilteringBehavior": "oneDirection",
+        "fromCardinality": "many",
+        "toCardinality": "one"
+      },
+      {
+        "name": "8ba976bf-4635-5ccf-946f-98641d494606",
+        "fromTable": "Diem",
+        "fromColumn": "MaMucDiem",
+        "toTable": "MucDiem",
+        "toColumn": "MaMucDiem",
+        "crossFilteringBehavior": "oneDirection",
+        "fromCardinality": "many",
+        "toCardinality": "one"
+      },
+      {
+        "name": "ae00658a-eba2-5f45-9138-550b7452d1ce",
+        "fromTable": "NopBai",
+        "fromColumn": "MaNguoiDung",
+        "toTable": "NguoiDung",
+        "toColumn": "MaNguoiDung",
+        "crossFilteringBehavior": "oneDirection",
+        "fromCardinality": "many",
+        "toCardinality": "one"
+      },
+      {
+        "name": "3b362c4d-a109-5336-9425-810755aa3e7a",
+        "fromTable": "GhiDanh",
+        "fromColumn": "MaNguoiDung",
+        "toTable": "NguoiDung",
+        "toColumn": "MaNguoiDung",
+        "crossFilteringBehavior": "oneDirection",
+        "fromCardinality": "many",
+        "toCardinality": "one"
+      },
+      {
+        "name": "9aeed366-696c-595f-b018-d3525738bc25",
+        "fromTable": "LanLamQuiz",
+        "fromColumn": "MaNguoiDung",
+        "toTable": "NguoiDung",
+        "toColumn": "MaNguoiDung",
+        "crossFilteringBehavior": "oneDirection",
+        "fromCardinality": "many",
+        "toCardinality": "one"
+      },
+      {
+        "name": "2c7db073-ace3-5cdb-85f8-b759f973153c",
+        "fromTable": "Diem",
+        "fromColumn": "MaNguoiDung",
+        "toTable": "NguoiDung",
+        "toColumn": "MaNguoiDung",
+        "crossFilteringBehavior": "oneDirection",
+        "fromCardinality": "many",
+        "toCardinality": "one"
+      },
+      {
+        "name": "4626fd0b-84d9-5f04-af60-50d08762038e",
+        "fromTable": "NopBai",
+        "fromColumn": "NgayCapNhat",
+        "toTable": "Ngay",
+        "toColumn": "Ngay",
+        "crossFilteringBehavior": "oneDirection",
+        "fromCardinality": "many",
+        "toCardinality": "one"
+      },
+      {
+        "name": "1762a4af-2894-5de6-9f92-dcbb7b2e706d",
+        "fromTable": "GhiDanh",
+        "fromColumn": "NgayGhiDanh",
+        "toTable": "Ngay",
+        "toColumn": "Ngay",
+        "crossFilteringBehavior": "oneDirection",
+        "fromCardinality": "many",
+        "toCardinality": "one"
+      },
+      {
+        "name": "b4879b31-408d-51ff-946b-bcba9ac1e49b",
+        "fromTable": "LanLamQuiz",
+        "fromColumn": "NgayBatDau",
+        "toTable": "Ngay",
+        "toColumn": "Ngay",
+        "crossFilteringBehavior": "oneDirection",
+        "fromCardinality": "many",
+        "toCardinality": "one"
+      },
+      {
+        "name": "f7039f54-eb49-5423-afa6-3bc901a9d53f",
+        "fromTable": "Diem",
+        "fromColumn": "NgayCapNhat",
+        "toTable": "Ngay",
+        "toColumn": "Ngay",
+        "crossFilteringBehavior": "oneDirection",
+        "fromCardinality": "many",
+        "toCardinality": "one"
+      }
+    ],
+    "annotations": [
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      },
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"NguoiDung\", \"LopHocPhan\", \"Ngay\", \"HoatDong\", \"GhiDanh\", \"NopBai\", \"LanLamQuiz\", \"MucDiem\", \"Diem\", \"ThongTinDuLieu\"]"
+      }
+    ]
+  }
+}

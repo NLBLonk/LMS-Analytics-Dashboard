@@ -1,0 +1,385 @@
+<style>
+#lp{--mut:var(--muted);--line:var(--edge);--s:clamp(14px,1.16vw,32px);--rust:var(--danger);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s);padding:var(--s);min-height:calc(100vh - var(--head));align-content:start;background:var(--bg);color:var(--ink);font:1rem/1.43 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+#lp>*{min-width:0}
+#lp .l-wide{grid-column:1/-1}
+#lp :is(article,.l-filters,.l-card){background:white;border:1px solid var(--line);border-radius:.98rem;padding:1.32rem 1.45rem;min-width:0;scroll-margin-top:calc(var(--head) + 1rem)}
+#lp .l-filters{display:grid;grid-template-columns:12rem 8rem minmax(10rem,1fr) minmax(14rem,2fr) auto;align-items:end;gap:.88rem;padding:1rem 1.22rem}
+#lp label{display:grid;min-width:0;gap:.25rem;font-size:.96rem;color:var(--mut)}
+#lp :is(select,input,.l-btn){min-width:0;height:2.68rem;border:1px solid var(--control-border);border-radius:.55rem;font-size:1rem;background-color:white;color:var(--ink);padding-inline:.8rem}
+#lp select{width:100%}
+#lp .l-btn{background:#f7fbf9;white-space:nowrap}
+#lp .l-btn:hover{background:var(--hover)}
+#lp #lp-export{background:var(--green);color:white;font-weight:600;border:none;padding-inline:1rem}
+#lp #lp-export:hover{background:var(--dark)}
+#lp button:disabled{cursor:default;opacity:.5}
+#lp h2{font-size:1.25rem;line-height:1.35;color:var(--ink)}
+#lp h3{font-size:1rem;margin:1rem 0 .5rem;color:var(--ink)}
+#lp p,#lp footer{color:var(--mut);margin-top:.3rem}
+#lp .l-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s)}
+#lp .l-card{text-align:left;font-size:1.06rem;color:var(--mut);padding:1rem 1.3rem}
+#lp .l-card strong{display:block;color:var(--ink);font-size:2.33rem;letter-spacing:-.025em;line-height:1.26;margin:.14rem 0}
+#lp .l-card small{display:block;font-size:.92rem}
+#lp .l-card[aria-pressed=true],#lp .l-card:hover{border-color:#78b79f;box-shadow:inset 0 3px var(--green)}
+#lp .l-card[aria-pressed=true]{background:#f7fbf9}
+#lp .l-warn{color:var(--rust)}
+#lp .l-keys,#lp .l-head,#lp footer,#lp .l-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem 1rem}
+#lp .l-keys{justify-content:flex-start;gap:.45rem .9rem;margin:.9rem 0 .55rem;font-size:.92rem}
+#lp .l-keys span{display:inline-flex;align-items:center;gap:.42rem}
+#lp .l-keys i{width:.8rem;height:.8rem;border-radius:.17rem;background:var(--tone)}
+#lp .l-scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:var(--neutral) var(--bg);max-height:20.8rem;scroll-padding-top:2.6rem}
+#lp .l-line{width:100%;display:grid;grid-template-columns:37% 1fr 3.1rem;align-items:center;gap:.7rem;text-align:left;height:2.6rem;padding-right:.3rem}
+#lp .l-line:focus-visible{outline-offset:-2px}
+#lp .l-line:hover,#lp tr:hover td{background:var(--hover)}
+#lp .l-name{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#lp .l-line:hover .l-name,#lp .l-open:hover{color:var(--green);text-decoration:underline}
+#lp .l-line b{text-align:right}
+#lp .l-track{display:flex;overflow:hidden;border-radius:.32rem;height:1.45rem}
+#lp .l-track i{background:var(--tone)}
+#lp .l-heat{grid-template-columns:40% repeat(3,1fr);gap:.18rem;height:2.6rem}
+#lp .l-heat>span:first-child{padding-right:.42rem}
+#lp .l-heat>span:not(:first-child){display:grid;place-items:center;height:calc(100% - 2px)}
+#lp .l-axis{color:var(--mut);font-size:.96rem;margin-top:.75rem;position:sticky;top:0;background:white;z-index:1}
+#lp .l-axis+div{max-height:20.8rem}
+#lp .l-note,#lp footer{margin-top:.9rem;font-size:.93rem}
+#lp .l-head{align-items:flex-start}
+#lp .l-tools{gap:.6rem}
+#lp .l-tools select{width:auto}
+#lp #lp-search{width:15rem;max-width:100%}
+#lp .l-table{max-height:30.8rem;margin-top:.72rem}
+#lp table{font-size:.96rem;border-collapse:separate;border-spacing:0;width:100%}
+#lp :is(th,td){text-align:right;padding:.53rem .55rem;white-space:nowrap;border-bottom:1px solid var(--rule);height:3.5rem}
+#lp th{position:sticky;top:0;z-index:1;background:white;color:var(--mut);font-weight:600;height:2.65rem}
+#lp th button{font-weight:600}
+#lp th button:hover{color:var(--green)}
+#lp #lp-status table{min-width:72rem}
+#lp :is(th,td):is(:first-child,:nth-child(2),:last-child){text-align:left}
+#lp :is(th,td):first-child{padding-left:0;white-space:normal;width:26%}
+#lp td:nth-child(2){white-space:normal;min-width:5rem;max-width:8.5rem}
+#lp td:last-child{width:1%;padding-right:.22rem}
+#lp .l-open{text-align:left;font-weight:600;overflow-wrap:anywhere}
+#lp .l-open small{color:var(--mut);font-weight:400;white-space:nowrap;font-size:.88rem}
+#lp .l-tag{display:inline-block;font-weight:600;border-radius:1rem;padding:.14rem .68rem;font-size:.92rem;white-space:nowrap;background:var(--track-bg);color:var(--ink)}
+#lp .l-tag.t0{background:#e1f4e9;color:#116436}
+#lp .l-tag.t1{background:#fff3df;color:#8e5000}
+#lp .l-tag.t2{background:#ffe6da;color:var(--danger)}
+#lp #lp-clean table{min-width:32rem}
+#lp #lp-clean td{white-space:normal;max-width:none;width:30%}
+#lp #lp-clean td:first-child{width:40%}
+#lp #lp-clean td:nth-child(2){color:var(--rust)}
+#lp .l-empty{text-align:center;padding:2rem 1rem;color:var(--mut)}
+#lp .l-step{display:grid;align-items:center;grid-template-columns:minmax(11rem,36%) 1fr 2.8rem;gap:.6rem;margin:.55rem 0}
+#lp .l-step i{height:1.45rem;border-radius:.23rem;display:block}
+#lp .l-step b{text-align:right}
+#lp .l-weeks{display:flex;align-items:end;gap:clamp(1px,.22vw,6px);height:8.3rem;border-bottom:1px solid var(--line);margin:1rem 0 .55rem}
+#lp .l-weeks i{flex:1;background:var(--green);min-height:2px;border-radius:.2rem .2rem 0 0}
+#lp .l-weeks i:hover{background:var(--pine)}
+#lp .l-weeks i.quiet{background:var(--line)}
+#lp .l-weeks i.dip{background:var(--rust)}
+#lp .l-dates{display:flex;justify-content:space-between;gap:1rem;color:var(--mut);font-size:.9rem}
+#lp #lp-support{display:block;font-weight:600;color:var(--green);text-decoration:underline;margin-top:1rem;text-align:left}
+#lp #lp-detail:focus{outline:none}
+#lp #lp-detail h2{overflow-wrap:anywhere}
+#lp .l-chart{display:flex;flex-direction:column}
+#lp .l-chart>.l-note{margin-top:auto;padding-top:1rem}
+#lp footer{margin:0}
+@media(max-width:1150px){
+ #lp .l-filters{grid-template-columns:1fr .7fr 1.1fr auto}
+ #lp .l-filters label:nth-child(4){grid-column:1/4;grid-row:2}
+ #lp-reset{grid-column:4;grid-row:2}
+ #lp .l-card{padding:1rem}
+ #lp .l-step{grid-template-columns:10.8rem 1fr 2.3rem}
+}
+@media(max-width:960px){
+ #lp{grid-template-columns:minmax(0,1fr)}
+ #lp .l-cards{grid-template-columns:1fr 1fr}
+ #lp .l-filters{grid-template-columns:1fr 1fr}
+ #lp .l-filters label:nth-child(4){grid-column:1/-1;grid-row:3}
+ #lp-reset{grid-column:2}
+}
+@media(max-width:640px){
+ #lp{padding:.78rem;--s:.8rem}
+ #lp :is(article,.l-filters,.l-card){padding:.88rem}
+ #lp .l-card{font-size:.98rem}
+ #lp .l-card strong{font-size:2rem}
+ #lp .l-card small{font-size:.88rem}
+ #lp .l-filters{grid-template-columns:1.2fr 1fr;gap:.65rem}
+ #lp .l-line{grid-template-columns:41% 1fr 2.6rem;gap:.36rem;font-size:.93rem}
+ #lp .l-heat{grid-template-columns:37% repeat(3,1fr);gap:2px}
+ #lp .l-step{grid-template-columns:10.2rem 1fr 2rem;font-size:.92rem;gap:.4rem}
+ #lp .l-tools{width:100%}
+ #lp #lp-search{width:100%}
+ #lp .l-keys{font-size:.89rem}
+ #lp #lp-clean table{min-width:0;font-size:.89rem}
+ #lp #lp-clean :is(td,th){min-width:0;white-space:normal;padding-inline:.24rem}
+ #lp #lp-clean td:first-child{width:36%}
+}
+</style>
+<main id="lp" hidden aria-label="Lớp học phần">
+ <section class="l-wide l-filters" aria-label="Bộ lọc lớp học phần">
+  <label>Học kỳ<select id="lp-term"></select></label>
+  <label>Khóa<select id="lp-cohort"></select></label>
+  <label>Giảng viên<select id="lp-staff"></select></label>
+  <label>Lớp học phần<select id="lp-class"></select></label>
+  <button class="l-btn" id="lp-reset">Đặt lại bộ lọc</button>
+ </section>
+ <section id="lp-cards" class="l-wide l-cards" aria-label="Lọc nhanh theo tình trạng lớp"></section>
+ <article class="l-chart">
+  <h2>Mỗi lớp dùng LMS để làm gì?</h2>
+  <p>Số hoạt động theo loại. Chọn tên lớp để xem chi tiết.</p>
+  <div class="l-keys" id="lp-keys"></div>
+  <div class="l-scroll" id="lp-activity" aria-label="Hoạt động theo loại" tabindex="0"></div>
+  <p class="l-note" id="lp-activity-note"></p>
+ </article>
+ <article class="l-chart">
+  <h2>Hoạt động theo lớp</h2>
+  <p>Màu xanh càng đậm, số lượng trong cùng cột càng cao.</p>
+  <div class="l-line l-heat l-axis"><span>Lớp học phần</span><span>Bài tập</span><span>Quiz</span><span>Bản nộp</span></div>
+  <div class="l-scroll" id="lp-heat" aria-label="Bản đồ nhiệt theo lớp" tabindex="0"></div>
+  <p class="l-note" id="lp-heat-note"></p>
+ </article>
+ <article class="l-wide" id="lp-status">
+  <div class="l-head"><h2>Bảng tình trạng các lớp</h2><div class="l-tools">
+   <input id="lp-search" type="search" placeholder="Tìm tên hoặc mã lớp" aria-label="Tìm trong bảng tình trạng">
+   <select id="lp-rating" aria-label="Lọc bảng theo đánh giá"></select>
+   <button class="l-btn" id="lp-export">Tải CSV</button>
+  </div></div>
+  <p>Đúng hạn dưới 60% hoặc điểm trung bình dưới 5 là “Cần chú ý”. Nếu có cả hai, lớp được xếp “Cần xử lý”.</p>
+  <div class="l-scroll l-table" tabindex="0">
+   <table aria-label="Tình trạng các lớp"><thead id="lp-head"></thead><tbody id="lp-rows"></tbody></table>
+   <div id="lp-empty" class="l-empty" hidden>Không có lớp phù hợp với bộ lọc.</div>
+  </div>
+  <p id="lp-count" class="l-note"></p>
+ </article>
+ <article>
+  <h2>Lớp cần dọn dẹp</h2>
+  <p>Lớp thử nghiệm, trùng tên, chưa có sinh viên hoặc giảng viên.</p>
+  <div class="l-scroll l-table" id="lp-clean" tabindex="0"></div>
+  <p class="l-note">Đối chiếu mã lớp và học kỳ trước khi đổi tên hoặc lưu trữ.</p>
+ </article>
+ <article id="lp-detail" tabindex="-1" aria-live="polite"></article>
+ <footer class="l-wide"><span id="lp-source"></span><span>Quiz điểm danh được xếp vào “Điểm danh, khác”.</span></footer>
+</main>
+<script id="course-pending" type="application/json">%%PENDING%%</script>
+<script>
+function initCourses({classes,terms,termName,cmp,any,sum,dec,pct,studentPage}){
+ const el=id=>$('#lp-'+id),root=$('#lp');
+ const [term,cohort,staff,course,search,rating]=['term','cohort','staff','class','search','rating'].map(el);
+ const faculty=JSON.parse($('#faculty-data').textContent),pending=JSON.parse($('#course-pending').textContent);
+ const names=['Tài liệu','Liên kết','Bài tập','Quiz','Diễn đàn','Điểm danh, khác'];
+ const palette=['chart-light','chart-faint','green','sea','pine','jade'];
+ const states=['Tốt','Cần chú ý','Cần xử lý','Thiếu dữ liệu'];
+ const rate=(n,d)=>pct(n,d).replace(',0%','%');
+ const scale=(n,d)=>d?100*n/d:0;
+ const roster=new Map(classes.map(c=>[c.id,[]]));
+ for(const r of studentPage.rows)roster.get(r.c).push(r);
+ const groups=new Map();
+ for(const c of classes){
+   const key=fold(byId.get(c.id).name).replace(/\s+/g,' ');
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(c.id);
+ }
+ const rows=classes.map(c=>{
+   const o=byId.get(c.id),a=o.a,people=roster.get(c.id),f=faculty.classes[c.id];
+   const scored=people.filter(r=>r.score!=null),mean=scored.length?sum(scored,r=>r.score)/scored.length:null;
+   const low=scored.filter(r=>r.score<5).length;
+   const required=sum(people,r=>r.need),on=sum(people,r=>r.done-r.late);
+   const ratio=required?on/required:null;
+   const flags=Number(ratio!=null&&ratio<.6)+Number(mean!=null&&mean<5);
+   const status=flags||(mean==null||ratio==null?3:0);
+   const total=Object.values(a).reduce((s,n)=>s+n,0);
+   const counts=[a.resource||0,a.url||0,a.assign||0,f.quiz,a.forum||0];
+   counts.push(total-counts.reduce((s,n)=>s+n,0));
+   const issues=[],fixes=[];
+   const key=fold(o.name).replace(/\s+/g,' ');
+   if(/^(test|demo|thu nghiem)(\s*\d+)?$/.test(key)){issues.push('Lớp thử nghiệm');fixes.push('Xác nhận để lưu trữ')}
+   if(groups.get(key).length>1){issues.push('Trùng tên ('+groups.get(key).length+' lớp)');fixes.push('Đổi tên theo nhóm')}
+   if(!people.length){issues.push('Chưa có sinh viên');fixes.push('Kiểm tra ghi danh')}
+   if(!c.staff.length){issues.push('Chưa có giảng viên');fixes.push('Gán giảng viên')}
+   if(!total){issues.push('Chưa có hoạt động');fixes.push('Kiểm tra nội dung')}
+   return {...c,o,counts,total,assign:counts[2],quiz:f.quiz,sent:o.sent,gv:c.staff.length,
+     required,on,ratio,mean,graded:scored.length,low,
+     below:scored.length?low/scored.length:null,
+     waiting:(pending[c.id]||0)+sum(f.wait,n=>n),status,issues,fixes,
+     cohort:c.cohorts.join(', ')||'Chưa rõ',support:people.filter(studentPage.reason).length,
+     steps:[people.length,people.filter(r=>r.sent>0).length,people.filter(r=>r.need>0&&5*(r.done-r.late)>=4*r.need).length,scored.filter(r=>r.score>=5).length]};
+ });
+ const byCourse=new Map(rows.map(c=>[c.id,c]));
+ const fast=[
+  ['Tổng số lớp','Tất cả lớp trong bộ lọc',()=>true],
+  ['Lớp có SV','Đã có sinh viên ghi danh',c=>c.size>0],
+  ['Lớp chưa có hoạt động','Kiểm tra với giảng viên',c=>!c.total],
+  ['Lớp cần dọn dẹp','Chọn để xem các lớp cần rà soát',c=>c.issues.length>0]
+ ];
+ const heads={name:'Lớp',cohort:'Khóa',size:'Sĩ số',gv:'GV',assign:'Bài tập',quiz:'Quiz',ratio:'Đúng hạn',mean:'Điểm TB',below:'Dưới 5',waiting:'Chờ chấm',status:'Đánh giá'};
+ const tip=text=>' data-ltip="'+esc(text)+'"';
+ const empty='<div class="l-empty">Không có lớp phù hợp.</div>';
+ const label=c=>'<button class="l-open" data-lid="'+c.id+'">'+esc(c.o.name)+' <small>· #'+c.id+'</small></button>';
+ const tag=c=>'<span class="l-tag t'+c.status+'">'+states[c.status]+'</span>';
+ const badScore=c=>c.mean!=null&&c.mean<5;
+ const late=c=>c.ratio!=null&&c.ratio<.6;
+ const meanText=c=>c.mean==null?'—':badScore(c)&&dec(c.mean)==='5,0'?'<5':dec(c.mean);
+ const ratioText=c=>late(c)&&rate(c.on,c.required)==='60%'?'<60%':rate(c.on,c.required);
+ let quick=0,selected=[],visible=[],focusId=null,order='waiting',direction=-1;
+ fill(term,[any,...terms.slice().reverse().map(k=>[k,termName(k)])]);
+ fill(rating,[['*','Tất cả đánh giá'],...states.map((s,i)=>[i,s])]);
+ el('keys').innerHTML=names.map((n,i)=>'<span><i style="--tone:var(--'+palette[i]+')"></i>'+n+'</span>').join('');
+ el('source').textContent='lms_simulation · Đến '+day(data.last)+' · Giờ Việt Nam';
+ function charts(){
+   const max=Math.max(1,...selected.map(c=>c.total));
+   const cols=['assign','quiz','sent'],peak=cols.map(k=>Math.max(1,...selected.map(c=>c[k])));
+   const name=c=>'<span class="l-name">'+esc(c.name)+'</span>';
+   el('activity').innerHTML=[...selected].sort((a,b)=>b.total-a.total).map(c=>{
+     const text=c.name+'\n'+names.map((k,i)=>k+'   '+fmt(c.counts[i])).join('\n');
+     return '<button class="l-line" data-lid="'+c.id+'"'+tip(text)+'>'+name(c)+'<span class="l-track">'+
+       c.counts.map((n,i)=>n?'<i style="--tone:var(--'+palette[i]+');width:'+scale(n,max)+'%"></i>':'').join('')+
+       '</span><b>'+fmt(c.total)+'</b></button>';
+   }).join('')||empty;
+   el('heat').innerHTML=[...selected].sort((a,b)=>b.sent-a.sent).map(c=>
+     '<button class="l-line l-heat" data-lid="'+c.id+'"'+tip(c.name+'\n'+fmt(c.assign)+' bài tập · '+fmt(c.quiz)+' quiz · '+fmt(c.sent)+' bản nộp')+'>'+name(c)+
+     cols.map((k,i)=>{
+       const level=c[k]/peak[i],bg=[238,246,243].map((x,j)=>Math.round(x-level*[222,139,162][j]));
+       return '<span style="background:rgb('+bg.join(',')+');color:'+(level>.67?'white':'#123e35')+'">'+fmt(c[k])+'</span>';
+     }).join('')+'</button>').join('')||empty;
+   el('activity-note').textContent=fmt(selected.length)+' lớp · '+fmt(sum(selected,c=>c.total))+' hoạt động. Rê chuột hoặc dùng phím Tab để xem từng loại.';
+   el('heat-note').textContent=fmt(sum(selected,c=>c.sent))+' bản nộp đã gửi. Mỗi bài chỉ tính bản mới nhất của từng sinh viên.';
+   const clean=selected.filter(c=>c.issues.length).sort((a,b)=>b.issues.length-a.issues.length||cmp(a.name,b.name));
+   el('clean').innerHTML=clean.length?'<table><thead><tr><th>Lớp</th><th>Vấn đề</th><th>Nên làm</th></tr></thead><tbody>'+
+     clean.map(c=>'<tr><td>'+label(c)+'</td><td>'+c.issues.join('<br>')+'</td><td>'+c.fixes.join('<br>')+'</td></tr>').join('')+'</tbody></table>':'<div class="l-empty">Không có lớp cần dọn dẹp.</div>';
+   for(const key of ['activity','heat','clean'])el(key).scrollTop=0;
+ }
+ function table(){
+   const q=fold(search.value);
+   visible=selected.filter(c=>(rating.value==='*'||+rating.value===c.status)&&fold(c.name).includes(q)).sort((a,b)=>{
+     const x=a[order],y=b[order];
+     if(x==null||y==null)return Number(x==null)-Number(y==null);
+     return direction*(typeof x==='string'?cmp(x,y):x-y)||b.size-a.size||a.id-b.id;
+   });
+   el('head').innerHTML='<tr>'+Object.entries(heads).map(([k,t])=>'<th aria-sort="'+(order===k?direction>0?'ascending':'descending':'none')+'"><button data-lsort="'+k+'">'+t+'</button></th>').join('')+'</tr>';
+   el('rows').innerHTML=visible.map(c=>'<tr><td>'+label(c)+'</td><td>'+esc(c.cohort)+'</td><td>'+fmt(c.size)+'</td><td>'+c.gv+'</td><td>'+c.assign+'</td><td>'+c.quiz+'</td>'+
+    '<td class="'+(late(c)?'l-warn':'')+'"'+tip(fmt(c.on)+' / '+fmt(c.required)+' bài đến hạn')+'><b>'+esc(ratioText(c))+'</b></td>'+
+    '<td class="'+(badScore(c)?'l-warn':'')+'"><b>'+esc(meanText(c))+'</b></td><td'+tip(c.low+' / '+c.graded+' SV có điểm tổng')+'>'+esc(rate(c.low,c.graded))+'</td>'+
+    '<td'+tip((pending[c.id]||0)+' bài tập · '+(c.waiting-(pending[c.id]||0))+' quiz')+'>'+fmt(c.waiting)+'</td><td>'+tag(c)+'</td></tr>').join('');
+   el('empty').hidden=!!visible.length;
+   el('export').disabled=!visible.length;
+   el('count').textContent=fmt(visible.length)+' / '+fmt(selected.length)+' lớp · '+(el('rows').closest('.l-scroll').scrollWidth>el('rows').closest('.l-scroll').clientWidth?'Cuộn ngang để xem thêm. ':'')+'Chờ chấm gồm bài tập và quiz có tính điểm. Dấu — là chưa có dữ liệu.';
+   el('rows').closest('.l-scroll').scrollTop=0;
+ }
+ function timeline(c){
+   if(!c.sent)return '<p>Chưa có bản nộp nào trong lớp này.</p>';
+   const weeks=Object.keys(c.o.weekly).map(Number).filter(w=>c.o.weekly[w][0]);
+   const first=Math.min(...weeks),last=Math.max(...weeks);
+   const start=c.first?Math.max(0,Math.min(first,Math.floor((Date.parse(c.first)-Date.parse(data.week0))/604800000))):first;
+   const counts=Array.from({length:last-start+1},(_,i)=>c.o.weekly[start+i]?.[0]||0);
+   const max=Math.max(...counts);
+   const bar=counts.map((n,i)=>{
+     const dip=i>0&&counts[i-1]>2*n;
+     const detail='Tuần '+(i+1)+' · '+weekLabel(i+start)+'\n'+fmt(n)+' bản nộp';
+     return '<i class="'+(dip?'dip':!n?'quiet':'')+'" style="height:'+scale(n,max)+'%"'+tip(detail)+' aria-label="'+esc(detail)+'" tabindex="0"></i>';
+   }).join('');
+   const ticks=[...new Set([0,...(counts.length>3?[Math.floor(counts.length/2)]:[]),counts.length-1])];
+   return '<div class="l-weeks">'+bar+'</div><div class="l-dates">'+ticks.map(i=>'<span>Tuần '+(i+1)+'</span>').join('')+'</div>'+
+     '<p class="l-note">'+weekLabel(start).split(' – ')[0]+' – '+weekLabel(last).split(' – ')[1]+' · '+fmt(c.sent)+' bản nộp. Cột đỏ giảm hơn 50% so với tuần trước.</p>';
+ }
+ function detail(c){
+   const box=el('detail');
+   focusId=c?.id;
+   if(!c){box.innerHTML='<h2>Chi tiết lớp</h2>'+empty;return}
+   const steps=['Ghi danh','Có ít nhất 1 bài nộp','Nộp đúng hạn từ 80%','Điểm từ 5 trở lên'];
+   box.innerHTML='<h2>Chi tiết lớp · '+esc(c.name)+'</h2><p>'+termName(c.term)+' · '+c.gv+' giảng viên · '+tag(c)+'</p>'+
+    '<h3>Sinh viên dừng lại ở bước nào?</h3>'+c.steps.map((n,i)=>{
+      const missing=i===3&&!c.graded||i===2&&!c.required;
+      return '<div class="l-step"><span>'+steps[i]+'</span><span><i style="background:var(--'+['pine','green','sea','green'][i]+');width:'+scale(n,c.size)+'%"></i></span><b>'+(missing?'—':fmt(n))+'</b></div>';
+    }).join('')+'<p class="l-note">Mỗi dòng tính riêng theo sĩ số. Có '+c.graded+' sinh viên có điểm tổng.</p><h3>Bài nộp mỗi tuần</h3>'+timeline(c)+
+    (c.support?'<button id="lp-support">Xem '+fmt(c.support)+' sinh viên cần hỗ trợ của lớp này →</button>':'<p class="l-note">'+(c.size?'Chưa có sinh viên cần hỗ trợ theo tiêu chí hiện tại.':'Lớp chưa có sinh viên ghi danh.')+'</p>');
+ }
+ let fromOverview=null;
+ document.addEventListener('click',e=>{
+   const b=e.target.closest('button[data-id]');
+   if(b&&modal.open&&byCourse.has(+b.dataset.id)){
+     const jump=document.createElement('button');
+     jump.className='btn';jump.textContent='Xem chi tiết lớp học phần';
+     jump.onclick=()=>{modal.close();fromOverview=+b.dataset.id;location.hash='#lop-hoc-phan'};
+     modal.querySelector('[data-pick]')?.after(' ',jump);
+   }
+ });
+ function render(){
+   if(fromOverview!=null){
+     const id=fromOverview;fromOverview=null;
+     term.value=cohort.value=staff.value=rating.value='*';
+     search.value='';quick=0;
+     fill(course,[[id,byCourse.get(id).name]],String(id));
+     requestAnimationFrame(()=>el('detail').scrollIntoView({block:'start'}));
+   }
+   hideTip();
+   let scope=rows.filter(c=>term.value==='*'||c.term===term.value);
+   const keys=[...new Set(scope.flatMap(c=>c.cohorts))].sort(cmp);
+   fill(cohort,[any,...keys.map(x=>[x,x])],cohort.value);
+   scope=scope.filter(c=>cohort.value==='*'||c.cohorts.includes(cohort.value));
+   const teachers=faculty.teachers.filter(t=>scope.some(c=>c.staff.includes(t.alias))).map(t=>[t.alias,t.alias+' · '+t.login]);
+   if(scope.some(c=>!c.gv))teachers.push(['none','Chưa có GV']);
+   fill(staff,[any,...teachers],staff.value);
+   scope=scope.filter(c=>staff.value==='*'||(staff.value==='none'?!c.gv:c.staff.includes(staff.value)));
+   fill(course,[any,...scope.map(c=>[c.id,c.name]).sort((a,b)=>cmp(a[1],b[1]))],course.value);
+   if(course.value!=='*')scope=scope.filter(c=>c.id===+course.value);
+   el('cards').innerHTML=fast.map(([name,note,test],i)=>'<button class="l-card" data-quick="'+i+'" aria-pressed="'+(quick===i)+'">'+name+'<strong>'+fmt(scope.filter(test).length)+'</strong><small class="'+(i===2?'l-warn':'')+'">'+note+'</small></button>').join('');
+   selected=scope.filter(fast[quick][2]);
+   charts();table();
+   detail(selected.find(c=>c.id===focusId)||visible[0]||selected[0]);
+ }
+ function reset(){
+   term.value=cohort.value=staff.value=course.value=rating.value='*';
+   search.value='';quick=0;order='waiting';direction=-1;focusId=null;render();
+ }
+ for(const t of [term,cohort,staff,course])t.onchange=()=>{quick=0;rating.value='*';search.value='';focusId=null;render()};
+ search.oninput=rating.onchange=table;
+ el('reset').onclick=reset;
+ root.onclick=e=>{
+   const b=e.target.closest('button');
+   if(!b)return;
+   if(b.dataset.quick!==undefined){
+     quick=quick===+b.dataset.quick?0:+b.dataset.quick;
+     search.value='';rating.value='*';focusId=null;render();
+   }
+   if(b.dataset.lsort){
+     const k=b.dataset.lsort;
+     direction=order===k?-direction:['name','cohort'].includes(k)?1:-1;order=k;table();
+   }
+   if(b.dataset.lid){
+     hideTip();detail(byCourse.get(+b.dataset.lid));el('detail').focus({preventScroll:true});
+     el('detail').scrollIntoView({block:'start'});
+   }
+   if(b.id==='lp-support')studentPage.showClass(focusId);
+ };
+ root.onpointermove=e=>{
+   const t=e.target.closest('[data-ltip]');
+   if(t)tooltip(e.clientX,e.clientY,t.dataset.ltip);else hideTip();
+ };
+ root.onpointerleave=root.onfocusout=hideTip;
+ root.addEventListener('scroll',hideTip,true);
+ root.onfocusin=e=>{
+   const t=e.target.closest('[data-ltip]');
+   if(t){const box=t.getBoundingClientRect();tooltip(box.left,box.bottom,t.dataset.ltip)}
+ };
+ el('export').onclick=()=>{
+   const quote=v=>'"'+String(v).replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"';
+   const csv=[['Mã lớp','Học kỳ',...Object.values(heads)],...visible.map(c=>[c.id,termName(c.term),c.o.name,c.cohort,c.size,c.gv,c.assign,c.quiz,ratioText(c),meanText(c),rate(c.low,c.graded),c.waiting,states[c.status]])];
+   const link=document.createElement('a');
+   link.href=URL.createObjectURL(new Blob(['\uFEFF'+csv.map(line=>line.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+   link.download='Lop-hoc-phan-LMS.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500);
+ };
+ function help(){
+   openInfo('Cách tính · Lớp học phần',infoTable([
+     ['Bộ lọc','Chọn một thẻ để lọc nhanh, chọn lại để bỏ lọc. Tìm kiếm và đánh giá chỉ lọc bảng và CSV. Khóa được suy ra từ tên lớp.'],
+     ['Hoạt động','Đếm các mục LMS đã tạo. Tài liệu là tệp. Quiz điểm danh nằm trong nhóm Điểm danh, khác.'],
+     ['Bản nộp','Tính bản mới nhất đã gửi cho từng bài và sinh viên, kể cả bài không có hạn.'],
+     ['Đúng hạn','Số bản nộp đúng hạn chia tổng số bài sinh viên phải nộp, kể cả bài còn thiếu. Dùng hạn gốc sau khi ghi danh đến hết '+day(data.last)+'.'],
+     ['Điểm','Trung bình và tỷ lệ dưới 5 dùng điểm tổng hiện tại hợp lệ trên thang 10. Bỏ qua điểm trống, ẩn hoặc bị loại.'],
+     ['Đánh giá','Cảnh báo nếu đúng hạn dưới 60% hoặc điểm TB dưới 5. Chỉ xếp Tốt nếu đủ cả hai chỉ số và đều đạt.'],
+     ['Chờ chấm','Bài đã gửi và quiz đã hoàn thành có mục điểm số nhưng chưa có điểm tại ngày chốt. Mỗi quiz tính một lần cho mỗi sinh viên, loại quiz điểm danh.'],
+     ['Dọn dẹp','Đối chiếu tên trên toàn bộ lớp, bỏ dấu và không phân biệt viết hoa. Chỉ gợi ý để kiểm tra.'],
+     ['Chi tiết','Các cột tuần chạy từ tuần ghi danh đầu tiên hoặc bản nộp sớm hơn đến tuần có bản nộp cuối. Chọn liên kết bên dưới để xem các cảnh báo của trang Sinh viên.']
+   ]));
+ }
+ return {render,help};
+}
+</script>

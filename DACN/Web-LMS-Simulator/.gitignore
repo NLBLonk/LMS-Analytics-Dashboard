@@ -1,0 +1,14 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.sqlite*
+logs/
+runtime/
+*.log
+settings.json
+.scratch/
+*.sql.gz
+
+dlu_user*.csv

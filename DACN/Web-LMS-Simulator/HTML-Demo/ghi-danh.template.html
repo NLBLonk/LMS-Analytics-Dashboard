@@ -1,0 +1,385 @@
+<style>
+#gd{--mid:var(--jade);--orange:var(--warning);--grey:var(--neutral);--rust:var(--danger);--low:var(--muted);--track:var(--track-bg);--space:clamp(14px,1.16vw,32px);color:var(--ink);background:var(--bg);padding:var(--space);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space);font:1rem/1.4 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+#gd :is(article,.gd-filters,.gd-kpis>div){background:#fff;border:1px solid var(--edge);border-radius:.96rem;min-width:0;padding:1.34rem 1.48rem}
+#gd .wide{grid-column:1/-1}
+#gd .gd-filters{display:grid;grid-template-columns:11.5rem 7.3rem minmax(7rem,1fr) minmax(9rem,1.55fr) 8.4rem 11rem auto;gap:.9rem;align-items:end;padding:1rem 1.2rem}
+#gd label{display:grid;gap:.28rem;color:var(--low);min-width:0;font-size:.96rem}
+#gd select,#gd-reset{border:1px solid var(--control-border);color:var(--ink);height:2.78rem;border-radius:.6rem;background-color:white;min-width:0;width:100%;font-size:1rem}
+#gd-reset{padding:0 1rem;background:#f7fbf9;font-weight:500}
+#gd-reset:hover,#gd select:hover{background-color:var(--hover);border-color:#78b79f}
+#gd .gd-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(var(--space) * .72)}
+#gd .gd-kpis>div{padding:1.12rem 1.25rem;color:var(--low)}
+#gd .gd-kpis strong{display:block;line-height:1.25;font-size:2.24rem;color:var(--ink);margin:.14rem 0 .2rem}
+#gd small{display:block;font-size:.92rem;line-height:1.4}
+#gd .good,#gd .bad{background:transparent}#gd .good{color:#05754a}#gd .bad{color:var(--rust)}
+#gd h2{color:var(--ink);font-size:1.23rem;line-height:1.35;font-weight:700}
+
+#gd p{color:var(--low);margin:.18rem 0 1rem}
+#gd .note{font-size:.94rem;margin:1rem 0 0}
+#gd .keys{display:flex;flex-wrap:wrap;gap:.45rem 1.15rem;margin:1rem 0;font-size:.94rem}
+#gd .keys span{display:inline-flex;align-items:center;gap:.45rem}
+#gd .keys i{height:.76rem;width:.76rem;border-radius:.15rem;background:var(--tint)}
+#gd .scroller{overflow:auto;scrollbar-color:var(--control-border) transparent;scrollbar-width:thin}
+#gd .columns{display:flex;align-items:end;gap:.33rem;border-bottom:1px solid var(--edge);height:12.2rem;margin:2.05rem 0 2.32rem;position:relative}
+#gd .column{flex:1;min-width:0;position:relative;display:flex;align-items:end;justify-content:center;height:100%;border-radius:.2rem;cursor:default}
+#gd .column:hover,#gd .column:focus{background:var(--hover)}
+#gd .column i{display:block;width:100%;max-width:9rem;background:var(--tint);border-radius:.24rem .24rem 0 0;position:relative}
+#gd .column span,#gd .column b{white-space:nowrap;position:absolute;left:50%;transform:translateX(-50%);font-weight:400}
+#gd .column b{bottom:calc(100% + .25rem);font-size:.86rem;font-style:normal}
+#gd .column span{top:calc(100% + .78rem);font-size:.89rem;color:var(--low)}
+#gd-months .columns{padding:0 .28rem}
+#gd-months .column:only-child span{left:50%;transform:translateX(-50%)}
+#gd .entry{display:grid;grid-template-columns:31% minmax(0,1fr) 3.8rem;gap:.7rem;align-items:center;min-height:1.88rem}
+#gd .entry strong{text-align:right;font-size:.98rem}
+
+#gd .track{background:var(--track);height:1.04rem;border-radius:.27rem;display:flex;overflow:hidden}
+#gd .track i{background:var(--tint);display:block}
+
+#gd .class-name span{flex:1;overflow:hidden;text-overflow:ellipsis}
+#gd .class-name em{font-style:normal;color:var(--muted);font-size:.84em}
+#gd .class-name{display:flex;gap:.28rem;align-items:baseline;min-width:0;text-align:left;width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;border-radius:.2rem}
+#gd .class-name:hover{color:var(--green);background:var(--hover);text-decoration:underline}
+#gd .list{max-height:18.85rem;padding-right:.32rem}
+#gd .size{grid-template-columns:30% minmax(0,1fr) 2.3rem}
+#gd .size>div{display:flex;align-items:center;gap:.52rem;padding-right:2.15rem}
+#gd-empty{color:var(--pine);font-weight:600;text-decoration:underline;text-underline-offset:.15em}
+#gd-empty:hover{background:var(--hover)}
+#gd .size .vacant{color:var(--rust);font-size:.92rem}
+#gd .size i{height:1.06rem;border-radius:.27rem;background:var(--tint);flex:none;min-width:2px}
+#gd .size.labels{color:var(--low);font-weight:600;margin-right:.42rem;font-size:.94rem}
+#gd .status{grid-template-columns:30% minmax(0,1fr);min-height:2.42rem}
+#gd .status .track{height:1.68rem}
+#gd .status i{font-size:.88rem;font-weight:600;line-height:1.68rem;text-align:center;font-style:normal;overflow:hidden;white-space:nowrap}
+#gd .status i:first-child{color:white}
+#gd .empty{color:var(--low);text-align:center;background:#f7fbf9;padding:2.5rem 1rem;border-radius:.6rem}
+#gd table{font-size:1rem;table-layout:fixed}
+#gd :is(th,td){border-bottom:1px solid var(--rule);padding:.63rem .52rem .63rem 0}
+#gd th{color:var(--low);font-size:.93rem;font-weight:600}
+#gd :is(th,td):nth-child(2){width:4.2rem;font-weight:600;text-align:right;padding-right:1rem}
+#gd :is(th,td):last-child{width:9rem}
+#gd .source-line{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem;color:var(--low);font-size:.9rem}
+@media(max-width:1240px){
+ #gd .gd-filters{gap:.55rem;grid-template-columns:10.7rem 6.5rem 1fr 1.25fr 7.5rem 10.2rem auto}
+ #gd .gd-kpis>div{padding:1rem .9rem}#gd article{padding:1.22rem}
+}
+@media(max-width:980px){
+ #gd .gd-filters{grid-template-columns:repeat(4,minmax(0,1fr))}#gd .gd-filters label:nth-child(6){grid-column:span 2}
+ #gd .gd-kpis{grid-template-columns:repeat(6,minmax(0,1fr))}#gd .gd-kpis>div{grid-column:span 2}#gd .gd-kpis>div:nth-child(n+4){grid-column:span 3}
+ #gd .entry{gap:.48rem}
+}
+@media(max-width:800px){#gd{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+ #gd{padding:.78rem;gap:.85rem}#gd .gd-filters{grid-template-columns:1.32fr 1fr;padding:.92rem;gap:.7rem}
+ #gd .gd-filters label:nth-child(6){grid-column:auto}#gd-reset{grid-column:1/-1}
+ #gd .gd-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}#gd .gd-kpis>div:nth-child(n){grid-column:auto}
+ #gd .gd-kpis>div:first-child{grid-column:1/-1}#gd .gd-kpis strong{font-size:2rem}
+ #gd .entry{font-size:.94rem}
+ #gd .entry{grid-template-columns:1fr 3.6rem;gap:.3rem;margin-bottom:.85rem}
+ #gd .entry .class-name{grid-column:1/-1}
+ #gd .entry.size>div{grid-row:2}
+ #gd .entry.size.labels{display:none}
+ #gd .entry.status .track{grid-column:1/-1}
+ #gd .list{max-height:22rem}
+ #gd td .class-name{display:block;white-space:normal;overflow-wrap:anywhere}
+ #gd td .class-name em{display:block}
+ #gd-months .scroller{scrollbar-width:thin}
+
+ #gd article{padding:1.14rem 1rem}#gd .columns{height:10.5rem}
+ #gd .status{grid-template-columns:38% minmax(0,1fr)}#gd :is(th,td):last-child{width:7.3rem}
+}
+</style>
+<main id="gd" hidden aria-label="Phân tích ghi danh">
+ <section class="gd-filters wide" aria-label="Bộ lọc ghi danh">
+  <label>Học kỳ<select id="gd-term"></select></label>
+  <label>Khóa<select id="gd-cohort"></select></label>
+  <label>Môn<select id="gd-subject"></select></label>
+  <label>Lớp học phần<select id="gd-class"></select></label>
+  <label>Giảng viên<select id="gd-staff"></select></label>
+  <label>Thời gian<select id="gd-time"><option value="*">Cả học kỳ</option><option value="0">14 ngày đầu</option><option value="1">Sau 14 ngày</option></select></label>
+  <button id="gd-reset">Đặt lại</button>
+ </section>
+ <section id="gd-summary" class="gd-kpis wide" aria-label="Chỉ số ghi danh" aria-live="polite"></section>
+ <article class="wide"><h2>Lượt ghi danh theo tháng</h2>
+  <p>Mỗi cột là số lượt ghi danh trong một tháng. Màu đậm đánh dấu tháng cao nhất.</p>
+  <div id="gd-months"></div>
+ </article>
+ <article><h2>Sĩ số và số giảng viên của từng lớp</h2><p>Màu thể hiện nhóm sĩ số. Cột cuối là số giảng viên của lớp.</p><div id="gd-size"></div></article>
+ <article><h2>Ghi danh còn hiệu lực hay đã khóa</h2><p id="gd-cutoff"></p><div id="gd-status"></div></article>
+ <article><h2>Mỗi sinh viên học bao nhiêu lớp trong một học kỳ?</h2><p id="gd-dist-label"></p><div id="gd-dist"></div></article>
+ <article><h2>Lớp chưa có giảng viên</h2><p>Các lớp có sinh viên ghi danh nhưng chưa có giảng viên phụ trách.</p><div id="gd-none"></div></article>
+ <div class="wide source-line"><span id="gd-source"></span><span>Khóa và môn suy ra từ tên lớp · Chọn tên lớp để lọc</span></div>
+</main>
+<script id="enrol-data" type="application/json">%%DATA%%</script>
+<script>
+(()=>{
+ const gd=$('#gd'), overview=$('main'), source=JSON.parse($('#enrol-data').textContent);
+ const elements=id=>$('#gd-'+id);
+ const [term,cohort,subject,course,staff,time]=['term','cohort','subject','class','staff','time'].map(elements);
+ const classes=source.classes, terms=[...new Set(classes.map(c=>c.term).filter(Boolean))].sort();
+ const termName=k=>'HK'+k[5]+' '+k.slice(0,4)+'–'+(+k.slice(0,4)+1);
+ const dayMs=86400000;
+ for(const c of classes){
+   c.name=titleOf(byId.get(c.id));
+   c.size=c.groups.reduce((n,g)=>n+(g.n||0),0);
+ }
+ const cmp=(a,b)=>a.localeCompare(b,'vi',{numeric:true,sensitivity:'base'});
+ const opts=values=>[...new Set(values)].sort(cmp).map(x=>[x,x]);
+ const any=['*','Tất cả'];
+ fill(term,[any,...terms.slice().reverse().map(t=>[t,termName(t)])]);
+ function matches(c,field,value){
+   if(value==='*')return true;
+   if(field===staff)return value==='none'?!c.staff.length:c.staff.includes(value);
+   if(field===cohort)return c.cohorts.includes(value);
+   if(field===subject)return fold(c.subject)===value;
+   if(field===course)return String(c.id)===value;
+   return c.term===value;
+ }
+ const fields=[cohort,subject,staff,course];
+ function select(k,refresh=false){
+   let set=classes.filter(c=>matches(c,term,k));
+   for(const field of fields){
+     if(refresh){
+       let items;
+       if(field===cohort)items=opts(set.flatMap(c=>c.cohorts));
+       if(field===subject)items=[...new Map(set.map(c=>[fold(c.subject),c.subject]))].sort((a,b)=>cmp(a[1],b[1]));
+       if(field===staff){
+         items=opts(set.flatMap(c=>c.staff));
+         if(set.some(c=>!c.staff.length))items.push(['none','Chưa có GV']);
+       }
+       if(field===course)items=set.map(c=>[c.id,c.name]).sort((a,b)=>cmp(a[1],b[1]));
+       fill(field,[any,...items],field.value);
+     }
+     set=set.filter(c=>matches(c,field,field.value));
+   }
+   return set;
+ }
+ const allowed=group=>time.value==='*'||+time.value===group;
+ const sum=(list,f)=>list.reduce((s,c)=>s+f(c),0);
+ function measure(set){
+   const rows=set.map(c=>{
+     const groups=c.groups.map((g,i)=>allowed(i)?g:{});
+     const total=k=>sum(groups,g=>g[k]||0);
+     const n=total('n'),off=total('disabled'),end=total('expired');
+     return {...c,n,off,end,live:n-off-end};
+   }).filter(c=>c.n).sort((a,b)=>b.n-a.n||cmp(a.name,b.name));
+   const reg=sum(rows,c=>c.n),lost=sum(rows,c=>c.off+c.end);
+   return {rows,reg,lost};
+ }
+ function distribution(rows){
+   const keys=new Map(rows.map(c=>[c.id,c.term])), bins=Array(8).fill(0);
+   let sv=0, pairs=0;
+   for(const [codes,n] of source.patterns){
+     const counts=new Map();
+     for(const code of codes){
+       const k=keys.get(Math.abs(code));
+       if(k&&allowed(Number(code<0)))counts.set(k,(counts.get(k)||0)+1);
+     }
+     if(counts.size)sv+=n;
+     for(const value of counts.values()){
+       pairs+=n;
+       bins[Math.min(value,8)-1]+=n;
+     }
+   }
+   return {sv,pairs,bins};
+ }
+ const dec=n=>decimal.format(n);
+ const pct=(n,d)=>!d?'—':n>0&&n*100/d<.05?'<0,1%':dec(100*n/d)+'%';
+ const note=s=>'<p class="note">'+s+'</p>';
+ const empty='<div class="empty">Không có lượt ghi danh phù hợp.</div>';
+ const tint=k=>'background:var(--'+k+')';
+ const keys=items=>'<div class="keys">'+items.map(([color,label])=>'<span><i style="'+tint(color)+'"></i>'+label+'</span>').join('')+'</div>';
+ const tip=s=>' data-gdtip="'+esc(s)+'"';
+ const label=c=>'<button class="class-name" data-focusclass="'+c.id+'"'+tip(c.name)+'>'+'<span>'+esc(byId.get(c.id).name)+'</span><em>#'+c.id+'</em></button>';
+ function yearComparison(reg){
+   if(term.value==='*')return 'Chọn một học kỳ để so với cùng kỳ năm trước';
+   const [year,hk]=term.value.split('-');
+   const previous=(Number(year)-1)+'-'+hk;
+   const comparison=select(previous);
+   if(!comparison.length)return 'Chưa có dữ liệu tương ứng cho '+termName(previous);
+   const baseline=measure(comparison).reg;
+   const change=reg-baseline;
+   const style=change>0?'good':change<0?'bad':'';
+   const text=change===0?'Không đổi':(change>0?'+':'')+fmt(change);
+   return '<span class="'+style+'"'+tip(termName(previous)+' · '+fmt(baseline)+' lượt ghi danh')+'>'+text+' so với '+termName(previous)+'</span>';
+ }
+ function kpis(m,d,set){
+   const vacant=set.filter(c=>c.size===0), emptyCount=vacant.length;
+   const below=set.filter(c=>c.size<15);
+   const scope=time.value==='*'?'':'Cả kỳ · ';
+   elements('summary').innerHTML=[
+     ['Lượt ghi danh của sinh viên',fmt(m.reg),yearComparison(m.reg)],
+     ['Số sinh viên',fmt(d.sv),'Không tính tài khoản giảng viên'],
+     ['Số lớp mỗi sinh viên',d.pairs?dec(m.reg/d.pairs):'—','Trung bình trong một học kỳ'],
+     ['Lớp có sinh viên ghi danh',fmt(set.length-emptyCount),scope+'Trên tổng số '+fmt(set.length)+' lớp'],
+     ['Lớp không đủ sĩ số mở lớp',fmt(below.length),scope+'Dưới 15 sinh viên'+(emptyCount?' · <button id="gd-empty" aria-label="Xem '+fmt(emptyCount)+' lớp trống">'+fmt(emptyCount)+' lớp trống</button>':'')]
+   ].map(([name,v,small])=>'<div>'+name+'<strong>'+esc(v)+'</strong><small>'+small+'</small></div>').join('');
+   if(emptyCount)elements('empty').onclick=()=>openInfo('Lớp trống · '+(term.value==='*'?'Tất cả học kỳ':termName(term.value)),
+     '<p>Các lớp dưới đây chưa có sinh viên ghi danh trong cả kỳ. Giảng viên được tính riêng.</p>'+
+     infoTable(vacant.map(c=>[c.name,'0 sinh viên · '+fmt(c.staff.length)+' giảng viên'])));
+
+ }
+ function columns(bars,description,monthly){
+   const peak=Math.max(1,...bars.map(b=>b.n));
+   const width=monthly?'min-width:'+bars.length*4.7+'rem':'';
+   return '<div class="scroller" role="group" aria-label="'+description+'"><div class="columns" style="'+width+'">'+bars.map(b=>
+     '<div class="column" tabindex="0" aria-label="'+esc(b.tip)+'"'+tip(b.tip)+'><i style="'+tint(b.color)+(b.n?';min-height:2px':'')+';height:'+100*b.n/peak+'%"><b>'+fmt(b.n)+'</b></i><span>'+b.label+'</span></div>'
+   ).join('')+'</div></div>';
+ }
+ function months(m){
+   if(!m.reg)return empty;
+   const totals=new Map();
+   for(const c of m.rows){
+     const first=Date.parse(c.first);
+     for(const [date,n] of Object.entries(c.days)){
+       if(!allowed(Number(Date.parse(date)-first>=14*dayMs)))continue;
+       const month=Number(date.slice(0,4))*12+Number(date.slice(5,7))-1;
+       totals.set(month,(totals.get(month)||0)+n);
+     }
+   }
+   const bars=[],peak=Math.max(...totals.values());
+   const end=Math.max(...totals.keys());
+   for(let month=Math.min(...totals.keys());month<=end;month++){
+     const n=totals.get(month)||0;
+     const label=String(month%12+1).padStart(2,'0')+'/'+Math.floor(month/12);
+     bars.push({n,label,color:n===peak?'pine':'chart-light',tip:'Tháng '+label+' · '+fmt(n)+' lượt ghi danh'});
+   }
+   const top=bars.filter(b=>b.n===peak).map(b=>b.label);
+   const summary=top.length===1?'Tháng '+top[0]+' có <b>'+fmt(peak)+' lượt</b>, chiếm '+pct(peak,m.reg)+' số lượt đã chọn.':
+     'Có '+fmt(top.length)+' tháng cùng đạt mức cao nhất với <b>'+fmt(peak)+' lượt</b> mỗi tháng.';
+   return columns(bars,'Ghi danh theo tháng',true)+note(summary);
+ }
+ function sizes(rows,set){
+   const vacant=set.filter(c=>c.size===0).sort((a,b)=>cmp(a.name,b.name));
+   const list=rows.concat(vacant.map(c=>({...c,n:0})));
+   if(!list.length)return empty;
+   const categories=[['chart-light','Dưới 30'],['mid','30–59'],['green','60–89'],['pine','Từ 90']];
+   return keys(categories)+'<div class="entry size labels"><span>Lớp</span><span>Sĩ số</span><strong>GV</strong></div><div class="list scroller">'+list.map(c=>{
+     const gv=c.staff.length, color=categories[Math.min(3,Math.floor(c.n/30))][0];
+     const bar=c.size===0?'<b class="vacant">0</b><span class="vacant">Lớp trống</span>':
+       '<i style="'+tint(color)+';width:'+100*c.n/rows[0].n+'%"></i><b>'+fmt(c.n)+'</b>';
+     return '<div class="entry size">'+label(c)+'<div>'+bar+'</div><strong class="'+(!gv||c.n>=90&&gv===1?'bad':'')+'">'+gv+'</strong></div>';
+   }).join('')+'</div>'+note(fmt(rows.length)+' lớp có sinh viên trong bộ lọc.'+(vacant.length?' Có '+fmt(vacant.length)+' lớp trống ở cuối danh sách.':'')+' Số GV màu cam đánh dấu lớp chưa có giảng viên hoặc chỉ có một giảng viên phụ trách từ 90 sinh viên.');
+ }
+ function statuses(m){
+   if(!m.reg)return empty;
+   const types=[['green','Đang hiệu lực'],['orange','Bị tắt'],['grey','Đã hết hạn']];
+   const ranked=[...m.rows].sort((a,b)=>a.live/a.n-b.live/b.n);
+   return keys(types)+'<div class="list scroller">'+ranked.map(c=>{
+     const counts=[c.live,c.off,c.end], detail=counts.map((n,i)=>types[i][1]+' · '+fmt(n)+' ('+pct(n,c.n)+')').join('\n');
+     return '<div class="entry status">'+label(c)+'<div class="track" tabindex="0" aria-label="'+esc(c.name+'\n'+detail)+'"'+tip(detail)+'>'+counts.map((n,i)=>
+       '<i style="'+tint(types[i][0])+';width:'+100*n/c.n+'%">'+(n/c.n>=.15?Math.round(n*100/c.n)+'%':'')+'</i>').join('')+'</div></div>';
+   }).join('')+'</div>'+note(m.lost?fmt(m.lost)+' lượt bị tắt hoặc hết hạn trong phạm vi đã chọn.':'Cả '+fmt(m.reg)+' lượt ghi danh đều có hiệu lực tại ngày chốt dữ liệu.');
+ }
+ function histogram(d){
+   const many=term.value==='*', unit=many?' lượt sinh viên theo học kỳ':' sinh viên';
+   elements('dist-label').textContent=many?'Mỗi sinh viên được tính một lần trong từng học kỳ có ghi danh.':'Số sinh viên theo số lớp đã ghi danh trong học kỳ.';
+   if(!d.pairs)return empty;
+   const bars=d.bins.map((n,i)=>({n,color:i===7?'rust':'green',label:i===7?'8+':i+1,tip:(i===7?'Từ 8':i+1)+' lớp · '+fmt(n)+unit}));
+   return columns(bars,'Số lớp mỗi sinh viên',false)+note(fmt(d.bins[7])+unit+' ghi danh từ 8 lớp trở lên trong cùng học kỳ.');
+ }
+ function noTeacher(rows){
+   if(!rows.length)return empty;
+   const missing=rows.filter(c=>!c.staff.length);
+   if(!missing.length)return '<div class="empty">Tất cả lớp có sinh viên trong bộ lọc đều đã có giảng viên.</div>';
+   return '<div class="scroller"><table><thead><tr><th>Lớp</th><th>Sĩ số</th><th>Ghi danh đầu tiên</th></tr></thead><tbody>'+
+     missing.map(c=>'<tr><td>'+label(c)+'</td><td>'+fmt(c.n)+'</td><td>'+day(c.first)+'</td></tr>').join('')+'</tbody></table></div>';
+ }
+ function render(){
+   hideTip();
+   const set=select(term.value,true), m=measure(set), d=distribution(m.rows);
+   kpis(m,d,set);
+   elements('months').innerHTML=months(m);
+   elements('size').innerHTML=sizes(m.rows,set);
+   elements('cutoff').textContent='Trạng thái của từng lớp tại ngày '+day(data.last)+', xếp theo tỷ lệ mất hiệu lực.';
+   elements('status').innerHTML=statuses(m);
+   elements('dist').innerHTML=histogram(d);
+   elements('none').innerHTML=noTeacher(m.rows);
+   elements('source').textContent='lms_simulation · '+day(data.last)+' · UTC+7 · Năm học ước tính';
+ }
+ gd.onchange=render;
+ elements('reset').onclick=()=>{for(const f of [term,...fields,time])f.value='*';render()};
+ gd.onclick=e=>{
+   const b=e.target.closest('[data-focusclass]');
+   if(b){course.value=b.dataset.focusclass;render();window.scrollTo(0,0);course.focus({preventScroll:true})}
+ };
+ function show(e){
+   const target=e.target.closest('[data-gdtip]');
+   if(!target)return hideTip();
+   const r=target.getBoundingClientRect();
+   tooltip(e.clientX||r.left,e.clientY||r.bottom,target.dataset.gdtip);
+ }
+ gd.onpointermove=gd.onfocusin=show;gd.onpointerleave=gd.onfocusout=hideTip;
+ gd.addEventListener('scroll',hideTip,true);
+ function help(){
+   openInfo('Cách tính · Ghi danh',
+    '<p>Dữ liệu tổng hợp từ <b>lms_simulation</b> đến '+day(data.last)+' theo giờ Việt Nam. Tệp HTML lưu số liệu tại lúc xuất.</p>'+
+    '<h3>Phạm vi bộ lọc</h3><p>Học kỳ lấy từ danh mục lớp. Năm học suy ra từ ngày ghi danh đầu tiên của sinh viên. HK2 và HK3 bắt đầu trong tháng 1–6 được xếp vào năm học trước. Khóa lấy từ ký hiệu K trong tên hoặc mã lớp, môn được rút gọn từ tên lớp. Lớp ghép có thể thuộc nhiều khóa. Mã GV là bí danh trong bản demo.</p>'+
+    '<p>Biểu đồ cộng lượt ghi danh theo tháng và năm của ngày ghi danh. Khi chọn tất cả học kỳ, các lớp có ghi danh trong cùng tháng được cộng chung. Các tháng ở giữa không có lượt ghi danh được tính bằng 0. Bộ lọc 14 ngày tính từ ngày ghi danh đầu tiên của mỗi lớp và áp dụng cho ba thẻ đầu cùng các biểu đồ. Dấu — xuất hiện khi thiếu dữ liệu để tính.</p>'+
+    '<h3>Năm chỉ số</h3>'+infoTable([
+     ['Lượt ghi danh','Mỗi cặp sinh viên và lớp tính một lần. Loại mọi tài khoản từng là giảng viên trên toàn hệ thống.'],
+     ['Số sinh viên','Đếm người riêng biệt trong các lớp đã chọn.'],
+     ['Số lớp mỗi sinh viên','Lượt ghi danh chia cho số cặp sinh viên và học kỳ.'],
+     ['Lớp có sinh viên ghi danh','Đếm lớp có ít nhất một sinh viên ghi danh trong cả kỳ.'],
+     ['Lớp không đủ sĩ số mở lớp','Đếm lớp có từ 0 đến 14 sinh viên trong cả kỳ. Lớp có đúng 15 sinh viên đã đủ sĩ số. Hai thẻ lớp luôn dùng sĩ số cả kỳ, kể cả khi chỉ xem 14 ngày đầu hoặc sau đó.'],
+     ['Cùng kỳ năm trước','Lấy số lượt kỳ đang chọn trừ số lượt cùng học kỳ năm trước và giữ các bộ lọc khác. Khi không có lớp tương ứng, thẻ sẽ báo thiếu dữ liệu so sánh.']
+    ])+'<h3>Thông tin lớp</h3><p>Với lớp chưa có sinh viên, năm học được ước tính theo đa số lớp cùng danh mục. Bảng sĩ số liệt kê lớp trống ở cuối danh sách. Bấm số lớp trống trên thẻ cuối để xem tên lớp. Bảng trạng thái chỉ tính lớp có lượt ghi danh sinh viên. Số giảng viên và ngày ghi danh đầu tiên luôn tính cho cả lớp.</p>');
+ }
+ const nav=$('nav'), previousClick=nav.onclick, explain=$('#explain'), previousHelp=explain.onclick;
+ const bt=$('#bt');
+ const homework=bt?initAssignments({classes,terms,termName,cmp,opts,any,sum,dec,pct,tip}):null;
+ const qz=$('#qz');
+ const quizzes=qz?initQuiz({classes,terms,termName,cmp,opts,any,sum,dec,pct}):null;
+ const gr=$('#gr');
+ const grades=gr?initGrades({classes,terms,termName,cmp,opts,any,sum,dec,pct}):null;
+ const gv=$('#gv');
+ const faculty=gv?initFaculty({classes,terms,termName,cmp,any,sum,dec,pct}):null;
+ const svRoot=$('#sv');
+ const studentPage=svRoot?initStudents({classes,terms,termName,cmp,any,sum,dec,pct}):null;
+ const lpRoot=$('#lp');
+ const coursePage=lpRoot&&studentPage?initCourses({classes,terms,termName,cmp,any,sum,dec,pct,studentPage}):null;
+ const hashes=['#tong-quan','#ghi-danh','#bai-tap','#quiz','#diem-so','#giang-vien','#sinh-vien','#lop-hoc-phan'];
+ function route(){
+   const fromName=/Lop-hoc-phan-LMS\.html$/i.test(location.pathname)?7:/Sinh-vien-LMS\.html$/i.test(location.pathname)?6:/Giang-vien-LMS\.html$/i.test(location.pathname)?5:/Diem-so-LMS\.html$/i.test(location.pathname)?4:/Quiz-LMS\.html$/i.test(location.pathname)?3:/Bai-tap-LMS\.html$/i.test(location.pathname)?2:/Ghi-danh-LMS\.html$/i.test(location.pathname)?1:0;
+   let index=location.hash?Math.max(0,hashes.indexOf(location.hash)):fromName;
+   if((index===2&&!homework)||(index===3&&!quizzes)||(index===4&&!grades)||(index===5&&!faculty)||(index===6&&!studentPage)||(index===7&&!coursePage))index=0;
+   gd.hidden=index!==1;overview.hidden=index!==0;
+   if(bt)bt.hidden=index!==2;
+   if(qz)qz.hidden=index!==3;
+   if(gr)gr.hidden=index!==4;
+   if(gv)gv.hidden=index!==5;
+   if(svRoot)svRoot.hidden=index!==6;
+   if(lpRoot)lpRoot.hidden=index!==7;
+   hideTip();
+   const title=pages[index];
+   $('.top h1').textContent=title;document.title=title+' · LMS Analytics';
+   nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
+   nav.querySelector('[data-page="'+index+'"]').setAttribute('aria-current','page');
+   if(nav.scrollWidth>nav.clientWidth){
+     const tab=nav.querySelector('[aria-current]');
+     nav.scrollLeft=tab.offsetLeft-(nav.clientWidth-tab.offsetWidth)/2;
+   }
+   explain.onclick=index===1?help:index===2?homework.help:index===3?quizzes.help:index===4?grades.help:index===5?faculty.help:index===6?studentPage.help:index===7?coursePage.help:previousHelp;
+   if(index===1)render();
+   if(index===2)homework.render();
+   if(index===3)quizzes.render();
+   if(index===4)grades.render();
+   if(index===5)faculty.render();
+   if(index===6)studentPage.render();
+   if(index===7)coursePage.render();
+   window.scrollTo(0,0);
+ }
+ nav.onclick=e=>{
+   const b=e.target.closest('[data-page]');if(!b)return;
+   const page=+b.dataset.page;
+   if(page<=1||page===2&&homework||page===3&&quizzes||page===4&&grades||page===5&&faculty||page===6&&studentPage||page===7&&coursePage){
+     const hash=hashes[page];
+     if(location.hash!==hash)location.hash=hash;else window.scrollTo(0,0);
+     return;
+   }
+   if(overview.hidden){history.replaceState(null,'','#tong-quan');route()}
+   previousClick(e);
+ };
+ window.addEventListener('hashchange',route);
+ route();
+})();
+</script>

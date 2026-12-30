@@ -1,0 +1,281 @@
+<style>
+#gv{--mut:var(--muted);--line:var(--edge);--s:clamp(14px,1.16vw,32px);--sand:#f9d18d;--gold:var(--warning);--rust:var(--danger);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s);padding:var(--s);min-height:calc(100vh - var(--head));align-content:start;background:var(--bg);color:var(--ink);font:1rem/1.43 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;scroll-margin-top:var(--head)}
+#gv>*{grid-column:1/-1;min-width:0}
+#gv :is(article,.v-filters){background:white;border:1px solid var(--line);border-radius:.98rem;padding:1.32rem 1.45rem}
+#gv .v-filters{display:grid;grid-template-columns:13rem minmax(12rem,1fr) minmax(14rem,1.8fr) auto;align-items:end;gap:1rem;padding:1rem 1.22rem}
+#gv label{display:grid;min-width:0;gap:.25rem;font-size:.96rem;color:var(--mut)}
+#gv :is(select,input,.v-btn){min-width:0;height:2.68rem;border:1px solid var(--control-border);border-radius:.55rem;font-size:1rem;background-color:white;color:var(--ink)}
+#gv :is(select,input){width:100%}
+#gv .v-btn{padding:0 1rem;background:#f7fbf9;white-space:nowrap}
+#gv :is(button,select):hover{background-color:var(--hover);color:var(--dark)}
+#gv button:disabled{cursor:default;opacity:.45}
+#gv h2{font-size:1.25rem;line-height:1.35;color:var(--ink)}
+#gv p,#gv .v-foot{color:var(--mut)}
+#gv p{margin-top:.3rem}
+#gv .v-card{grid-column:span 1;padding:1.12rem 1.34rem}
+#gv .v-card h2{font-size:1.06rem;font-weight:400;color:var(--mut)}
+#gv .v-card strong{display:block;font-size:2.36rem;line-height:1.27;letter-spacing:-.025em;margin:.18rem 0}
+#gv .v-card p{margin:0;font-size:.95rem}
+#gv .v-chart{grid-column:span 2;display:flex;flex-direction:column}
+#gv .v-keys,#gv .v-head,#gv .v-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.55rem 1rem}
+#gv .v-keys{justify-content:flex-start;gap:.52rem .95rem;margin:1rem 0 .72rem;font-size:.91rem}
+#gv .v-keys span{display:inline-flex;align-items:center;gap:.41rem;white-space:nowrap}
+#gv .v-keys i{width:.78rem;height:.78rem;border-radius:.18rem;background:var(--tone)}
+#gv .v-list{--row-height:2.45rem;min-width:0;max-height:calc(8 * var(--row-height));overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--neutral) var(--bg);overscroll-behavior-y:contain}
+#gv .v-row{grid-template-columns:minmax(6.2rem,19%) 1fr;display:grid;gap:.7rem;align-items:center;width:100%;height:var(--row-height);text-align:left;padding:0 .3rem 0 .1rem}
+#gv .v-wait .v-row{grid-template-columns:minmax(6.2rem,19%) 1fr 3rem}
+#gv .v-row:focus-visible{outline-offset:-2px}
+#gv .v-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gv .v-row>b{text-align:right}
+#gv .v-absent{grid-column:2/-1;color:var(--mut);font-size:.91rem}
+#gv .v-wait .v-absent{display:flex;align-items:center;gap:1rem;justify-content:end}
+#gv .v-wait .v-absent:before{content:'';height:1px;flex:1;background:var(--rule)}
+#gv .v-summary{color:var(--mut);font-size:.92rem;border-bottom:1px solid var(--line);padding-bottom:.55rem;margin-bottom:.35rem}
+#gv .v-summary b{color:var(--ink);font-weight:600}
+#gv .v-strip{height:1.54rem;border-radius:.32rem;overflow:hidden;display:flex;min-width:0}
+#gv .v-strip i{background:var(--tone);display:flex;justify-content:center;align-items:center;color:var(--ink);font:600 .87rem "Segoe UI",Arial,sans-serif;white-space:nowrap;overflow:hidden;container-type:inline-size}
+#gv .v-strip i.dark{color:white}
+@container(max-width:2.36rem){#gv .v-strip i span{display:none}}
+#gv .v-note{margin:auto 0 0;padding-top:1.13rem;font-size:.94rem}
+#gv .v-empty{display:grid;place-items:center;min-height:10rem;color:var(--mut);text-align:center}
+#gv .v-foot{font-size:.9rem}
+#gv .v-head input{width:21rem;max-width:100%}
+#gv .v-scroll{--line-size:2.85rem;max-height:calc(9 * var(--line-size));overflow:auto;scrollbar-width:thin;scrollbar-color:var(--neutral) var(--bg);scroll-padding-top:var(--line-size);margin-top:1rem}
+#gv-result{color:var(--mut);font-size:.94rem;margin-top:.75rem}
+#gv table{min-width:56rem;font-size:1rem;border-collapse:separate;border-spacing:0}
+#gv :is(th,td){height:var(--line-size);padding:0 .9rem;white-space:nowrap;border-color:#dce9e5}
+#gv th{position:sticky;top:0;z-index:1;color:#1c443a;background:#e6f2ed}
+#gv th button{font-weight:600}
+#gv :is(td,th):nth-child(n+3){text-align:right}
+#gv td button{color:var(--green);font-weight:600;text-align:left}
+#gv td small{color:var(--mut);font-size:.88rem;margin-left:.7rem;font-weight:400}
+#gv tbody tr:hover td{background:#f7fbf9}
+#gv .v-swipe{display:none}
+@media(max-width:1150px){
+ #gv .v-chart,#gv .v-card{padding:1.1rem}
+ #gv .v-row{font-size:.95rem;gap:.46rem}
+ #gv .v-keys{gap:.46rem .68rem}
+}
+@media(max-width:960px){
+ #gv .v-chart{grid-column:span 4}
+ #gv .v-card{grid-column:span 2}
+ #gv .v-filters{grid-template-columns:1fr 1fr}
+ #gv .v-swipe{display:inline}
+}
+@media(max-width:640px){
+ #gv{padding:.8rem;gap:.8rem}
+ #gv :is(article,.v-filters){padding:1rem}
+ #gv .v-filters{grid-template-columns:1fr 1.12fr;gap:.65rem}
+ #gv .v-filters label:nth-child(3),#gv-reset{grid-column:1/-1}
+ #gv .v-card strong{font-size:2rem}
+ #gv .v-card h2{font-size:1rem}
+ #gv .v-card p{font-size:.89rem}
+ #gv .v-list{--row-height:2.85rem}
+ #gv .v-row{grid-template-columns:5.4rem 1fr}
+ #gv .v-wait .v-row{grid-template-columns:5.4rem 1fr 2rem}
+ #gv .v-head input{width:100%}
+}
+
+
+@media(min-width:1151px){#gv .v-chart>h2+p{min-height:2.86em}}
+</style>
+<main id="gv" hidden aria-label="Giảng viên">
+ <section class="v-filters" aria-label="Bộ lọc giảng viên">
+  <label>Học kỳ<select id="gv-term"></select></label>
+  <label>Giảng viên<select id="gv-teacher"></select></label>
+  <label>Lớp học phần<select id="gv-course"></select></label>
+  <button id="gv-reset" class="v-btn">Đặt lại bộ lọc</button>
+ </section>
+ <article class="v-card"><h2>Số giảng viên</h2><strong id="gv-count"></strong><p>Có vai trò giảng viên ở ít nhất 1 lớp</p></article>
+ <article class="v-card"><h2 id="gv-load-title">Lớp mỗi giảng viên</h2><strong id="gv-average"></strong><p id="gv-load-note">Trung bình trong một học kỳ</p></article>
+ <article class="v-card"><h2 id="gv-student-title">Sinh viên mỗi giảng viên</h2><strong id="gv-students"></strong><p id="gv-max"></p></article>
+ <article class="v-card"><h2>Quiz đang chờ chấm</h2><strong id="gv-pending"></strong><p>Đã hoàn tất nhưng chưa có điểm</p></article>
+ <article class="v-chart">
+  <h2>Quiz đang chờ chấm</h2>
+  <p>Mỗi sinh viên chỉ tính một lần cho mỗi quiz hoàn tất. Loại quiz điểm danh và lượt xem thử.</p>
+  <div class="v-keys" id="gv-wait-key"></div>
+  <div class="v-summary" id="gv-wait-summary"></div>
+  <div class="v-list v-wait" id="gv-wait" role="region" tabindex="0" aria-label="Quiz chờ chấm theo giảng viên"></div>
+  <p class="v-note" id="gv-wait-note"></p>
+ </article>
+ <article class="v-chart">
+  <h2>Bao lâu thì Quiz có điểm?</h2>
+  <p>Từ khi hoàn tất quiz đến lần cập nhật điểm. Tính cả chấm tự động, bỏ quiz điểm danh và thời gian giả lập.</p>
+  <div class="v-keys" id="gv-speed-key"></div>
+  <div class="v-summary" id="gv-speed-summary"></div>
+  <div class="v-list" id="gv-speed" role="region" tabindex="0" aria-label="Thời gian có điểm Quiz theo giảng viên"></div>
+  <p class="v-note" id="gv-speed-note"></p>
+ </article>
+ <article>
+  <div class="v-head"><h2>Khối lượng giảng dạy theo giảng viên</h2><input type="search" id="gv-search" placeholder="Tìm mã LMS hoặc tên đăng nhập…" aria-label="Tìm giảng viên trong bảng"></div>
+  <p>Cột Quiz và Hoạt động LMS đã loại quiz điểm danh. Chọn tên đăng nhập để lọc hoặc tiêu đề cột để sắp xếp.<span class="v-swipe"> Vuốt ngang để xem thêm cột.</span></p>
+  <div id="gv-scroll" class="v-scroll" tabindex="0" aria-label="Bảng giảng viên">
+   <table><thead><tr id="gv-columns"></tr></thead><tbody id="gv-rows"></tbody></table>
+  </div>
+  <div id="gv-result" aria-live="polite"></div>
+ </article>
+ <div class="v-foot"><span id="gv-source"></span><span>Dữ liệu mô phỏng · Học kỳ ước tính · Thống kê theo lớp phụ trách</span></div>
+</main>
+<script id="faculty-data" type="application/json">%%FACULTY%%</script>
+<script>
+function initFaculty({classes,terms,termName,cmp,any,sum,dec,pct}){
+ const root=$('#gv'),el=k=>$('#gv-'+k);
+ const {teachers,classes:stats}=JSON.parse($('#faculty-data').textContent);
+ const [term,teacher,course,search]=['term','teacher','course','search'].map(el);
+ const wait=[['chart-light','0–3 ngày'],['green','4–7 ngày'],['gold','8–14 ngày'],['rust','Trên 14 ngày']];
+ const speed=[['pine','Trong 1 ngày'],['green','1–3'],['chart-light','3–7'],['sand','7–14'],['gold','14–30'],['rust','Hơn 30 ngày']];
+ const cols={id:'Mã LMS',login:'Tên đăng nhập',n:'Số lớp',assign:'Bài tập',quiz:'Quiz',activity:'Hoạt động LMS'};
+ const courses=classes.filter(c=>c.staff.length);
+ const total=a=>sum(a,v=>v);
+ const label=t=>t.login+' · '+t.alias+' · #'+t.id;
+ const keys=items=>items.map(([tone,txt])=>'<span><i style="--tone:var(--'+tone+')"></i>'+txt+'</span>').join('');
+
+ const bins=(list,k)=>Array.from({length:k==='speed'?6:4},(_,i)=>sum(list,c=>stats[c.id][k][i]));
+
+
+
+ const selected=()=>courses.filter(c=>(term.value==='*'||term.value===c.term)&&(teacher.value==='*'||c.staff.includes(teacher.value))&&(course.value==='*'||c.id===+course.value));
+ let rows=[],sort='n',direction=-1;
+ fill(term,[any,...terms.filter(t=>courses.some(c=>c.term===t)).reverse().map(t=>[t,termName(t)])]);
+ el('wait-key').innerHTML=keys(wait);
+ el('speed-key').innerHTML=keys(speed);
+ el('columns').innerHTML=Object.entries(cols).map(([key,title])=>'<th><button data-vsort="'+key+'">'+title+'</button></th>').join('');
+ el('source').textContent='lms_simulation · Đến '+day(data.last)+' · UTC+7';
+ function filters(){
+   const pool=courses.filter(c=>term.value==='*'||term.value===c.term);
+   const names=teachers.filter(t=>pool.some(c=>c.staff.includes(t.alias))).map(t=>[t.alias,label(t)]).sort((a,b)=>cmp(a[1],b[1]));
+   fill(teacher,[any,...names],teacher.value);
+   const options=pool.filter(c=>teacher.value==='*'||c.staff.includes(teacher.value)).map(c=>[c.id,c.name]).sort((a,b)=>cmp(a[1],b[1]));
+   fill(course,[any,...options],course.value);
+ }
+ function summarize(list){
+   return teachers.filter(t=>teacher.value==='*'||t.alias===teacher.value).flatMap(t=>{
+     const own=list.filter(c=>c.staff.includes(t.alias));
+     if(!own.length)return [];
+     const activity=own.map(c=>byId.get(c.id).a);
+     return [{...t,completed:sum(own,c=>stats[c.id].completed),n:own.length,periods:new Set(own.map(c=>c.term)).size,
+       sv:course.value==='*'?t.sizes[term.value]:byId.get(own[0].id).sv,
+       assign:sum(activity,a=>a.assign||0),quiz:sum(own,c=>stats[c.id].quiz),
+       activity:sum(own,c=>total(Object.values(byId.get(c.id).a))-(byId.get(c.id).a.quiz||0)+stats[c.id].quiz),wait:bins(own,'wait'),speed:bins(own,'speed')}];
+   });
+ }
+ function chart(key,groups){
+   const absolute=key==='wait';
+   const series=rows.map(r=>({...r,values:r[key],count:total(r[key])}));
+   series.sort((a,b)=>{
+     if(!a.count||!b.count)return b.count-a.count||cmp(a.login,b.login);
+     return absolute?b.count-a.count||b.values[3]-a.values[3]:b.values[0]/b.count-a.values[0]/a.count||b.count-a.count;
+   });
+   const missing=series.filter(r=>!r.count).length;
+   el(key+'-summary').innerHTML='<b>'+fmt(series.length)+' giảng viên</b> · '+fmt(missing)+
+     (absolute?' không có quiz chờ chấm':' chưa có dữ liệu thời gian có điểm');
+   el(key).scrollTop=0;
+   el(key).innerHTML=series.map(r=>{
+     const button=(tip,content)=>'<button class="v-row" data-vteacher="'+r.alias+'" data-vtip="'+esc(tip)+'" aria-label="'+esc(tip)+'"><span class="v-name">'+esc(r.login)+'</span>'+content+'</button>';
+     if(!r.count){
+       const status=absolute?'0 quiz':'Chưa có dữ liệu';
+       const why=!r.quiz?'Không có quiz ngoài điểm danh':!r.completed?'Chưa có sinh viên hoàn tất quiz':absolute?'Không có quiz chờ chấm':'Không có mốc thời gian hợp lệ';
+       return button(label(r)+'\n'+why,
+         '<span class="v-absent">'+status+'</span>');
+     }
+     const details=[label(r),fmt(r.count)+(absolute?' quiz chờ điểm':' điểm quiz có mốc thời gian hợp lệ')];
+     const strip=r.values.map((count,i)=>{
+       const [tone,text]=groups[i];
+       const ratio=100*count/r.count;
+       const bucket=!absolute&&i>=1&&i<=4?text+' ngày':text;
+       details.push(bucket+'   '+fmt(count)+' · '+pct(count,r.count));
+       if(!count)return '';
+       return '<i class="'+(['green','pine','rust'].includes(tone)?'dark':'')+'" style="--tone:var(--'+tone+');width:'+ratio+'%">'+(!absolute&&ratio>=9.5?'<span>'+Math.round(ratio)+'%</span>':'')+'</i>';
+     }).join('');
+     const width=absolute?100*r.count/series[0].count:100;
+     return button(details.join('\\n'),'<span class="v-strip" style="width:'+width+'%">'+strip+'</span>'+(absolute?'<b>'+fmt(r.count)+'</b>':''));
+   }).join('')||'<div class="v-empty">'+'Không có giảng viên phù hợp.'+'</div>';
+ }
+ function table(){
+   const key=fold(search.value);
+   const list=rows.filter(r=>fold(label(r)).includes(key)).sort((a,b)=>direction*(sort==='login'?cmp(a.login,b.login):a[sort]-b[sort])||a.id-b.id);
+   for(const b of el('columns').querySelectorAll('button')){
+     b.parentElement.setAttribute('aria-sort',b.dataset.vsort===sort?(direction===1?'ascending':'descending'):'none');
+   }
+   el('scroll').scrollTop=0;
+   el('rows').innerHTML=list.map(r=>'<tr><td>'+r.id+'</td><td><button data-vteacher="'+r.alias+'">'+esc(r.login)+'</button><small>'+esc(r.alias)+'</small></td>'+
+     [r.n,r.assign,r.quiz,r.activity].map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="6">Không tìm thấy giảng viên phù hợp.</td></tr>';
+   el('result').textContent=fmt(list.length)+' giảng viên'+(list.length>8?' · Cuộn trong bảng để xem thêm':'');
+ }
+ function render(){
+   hideTip();filters();
+   const list=selected();
+   rows=summarize(list);
+   const individual=teacher.value!=='*';
+   const periods=sum(rows,r=>r.periods);
+   const w=bins(list,'wait'),s=bins(list,'speed'),pending=total(w),graded=total(s),completed=sum(list,c=>stats[c.id].completed),minute=sum(list,c=>stats[c.id].minute);
+   el('count').textContent=fmt(rows.length);
+   el('load-title').textContent=individual?'Số lớp giảng dạy':'Lớp mỗi giảng viên';
+   el('average').textContent=individual?fmt(list.length):(periods?dec(sum(rows,r=>r.n)/periods):'—');
+   el('load-note').textContent=individual
+     ? (course.value!=='*'?'Theo lớp đã chọn':term.value==='*'?'Tất cả học kỳ':termName(term.value))
+     : 'Trung bình trong một học kỳ';
+   el('student-title').textContent=individual?'Số sinh viên':'Sinh viên mỗi giảng viên';
+   const students=individual?rows[0]?.sv:Math.round(sum(rows,r=>r.sv)/rows.length);
+   el('students').textContent=rows.length?fmt(students):'—';
+   el('max').textContent=individual?'Mỗi sinh viên chỉ tính một lần':'Cao nhất '+fmt(Math.max(0,...rows.map(r=>r.sv)))+' sinh viên';
+   el('pending').textContent=fmt(pending);
+
+
+   el('wait-note').textContent=!completed?'Chưa có quiz hoàn tất đủ điều kiện trong bộ lọc.':pending?
+     fmt(w[3])+' / '+fmt(pending)+' trường hợp đã chờ trên 14 ngày. Mỗi lớp dạy chung chỉ tính một lần trên thẻ.':
+     'Đã có điểm cho cả '+fmt(completed)+' cặp sinh viên và quiz hoàn tất, gồm '+fmt(sum(list,c=>stats[c.id].synthetic))+' điểm bổ sung giả lập.';
+   el('speed-note').textContent=graded?fmt(minute)+' / '+fmt(graded)+' điểm được cập nhật trong vòng 1 phút ('+pct(minute,graded)+'). Mốc này có thể bao gồm lần sửa điểm.':'Chưa có dữ liệu thời gian cập nhật điểm quiz hợp lệ.';
+   chart('wait',wait);chart('speed',speed);
+   table();
+ }
+ root.querySelector('.v-filters').onchange=e=>{
+   if(e.target===term||e.target===teacher)course.value='*';
+   search.value='';render();
+ };
+
+ el('reset').onclick=()=>{
+
+   term.value=teacher.value=course.value='*';search.value='';sort='n';direction=-1;render();
+ };
+ el('columns').onclick=e=>{
+   const button=e.target.closest('[data-vsort]');if(!button)return;
+   const k=button.dataset.vsort;
+   direction=k===sort?-direction:['id','login'].includes(k)?1:-1;
+   sort=k;table();
+ };
+ search.oninput=table;
+ root.onclick=e=>{
+   const node=e.target.closest('[data-vteacher]');if(!node)return;
+   const value=node.dataset.vteacher;
+   if(teacher.value===value&&node.dataset.vtip){
+     const rect=node.getBoundingClientRect();tooltip(rect.left,rect.bottom,node.dataset.vtip);return;
+   }
+   teacher.value=value;search.value='';render();root.scrollIntoView({block:'start'});teacher.focus({preventScroll:true});
+ };
+ root.onpointermove=e=>{
+   const node=e.target.closest('[data-vtip]');
+   if(node&&e.pointerType!=='touch')tooltip(e.clientX,e.clientY,node.dataset.vtip);else hideTip();
+ };
+ root.onfocusin=e=>{
+   const node=e.target.closest('[data-vtip]');
+   if(node&&node.matches(':focus-visible')){const r=node.getBoundingClientRect();tooltip(r.left,r.bottom,node.dataset.vtip)}
+ };
+ root.onpointerleave=root.onfocusout=hideTip;
+ root.addEventListener('scroll',hideTip,true);
+ function help(){
+
+   openInfo('Cách tính · Giảng viên','<p>Chỉ xét lớp có phân công giảng viên trong lms_simulation đến '+day(data.last)+'. Mỗi lớp được tính cho từng giảng viên phụ trách. Dữ liệu không xác định ai trực tiếp ra bài hay chấm bài.</p>'+infoTable([
+    ['Số giảng viên','Đếm mã LMS khác nhau có vai trò giảng viên. Tên đăng nhập được rút gọn trước dấu @. Mã GV đồng nhất với trang Ghi danh.'],
+    ['Số lớp giảng dạy','Chọn một giảng viên để đếm các lớp người đó phụ trách trong bộ lọc, kể cả lớp dạy chung. Khi chọn tất cả giảng viên, lấy tổng số lượt phân công chia cho số cặp giảng viên và học kỳ có dạy.'],
+    ['Số sinh viên','Khi chọn giảng viên, mỗi mã sinh viên chỉ tính một lần trong các lớp và học kỳ đang lọc. Khi chọn tất cả giảng viên, lấy trung bình số sinh viên riêng của từng người. Loại các tài khoản có vai trò giảng viên.'],
+    ['Quiz đang chờ chấm','Chỉ xét quiz có mục chấm bằng số. Mỗi sinh viên tính một lần cho mỗi quiz, từ lượt hoàn tất cuối cùng. Không tính lượt xem thử, lượt đang làm và quiz điểm danh. Điểm 0, điểm ẩn đã chấm và điểm bổ sung giả lập đều là có điểm.'],
+    ['Lớp dạy chung','Mỗi giảng viên có một dòng cho các lớp phụ trách. Thẻ chờ chấm chỉ đếm mỗi cặp sinh viên và quiz một lần.'],
+
+    ['Thời gian có điểm','Tính từ lúc hoàn tất lượt cuối đến lần cập nhật điểm LMS hoặc điểm chấm trên web. Bỏ thời gian âm, điểm chờ tính lại và thời gian của điểm bổ sung giả lập. Khoảng 1–3 ngày tính từ sau 24 giờ đến hết 72 giờ. Quiz có thể được chấm tự động.'],
+    ['Bảng giảng dạy','Số hoạt động cấu hình trong lớp, bỏ mục điểm tổng và mục nhập tay. Loại quiz điểm danh khỏi số quiz và tổng hoạt động LMS. Ô tìm kiếm chỉ áp dụng cho bảng.']
+   ])+'<p>Di chuột hoặc dùng phím Tab để xem số liệu của từng khoảng. Chọn tên giảng viên hoặc thanh biểu đồ để lọc trang. Cả hai biểu đồ hiển thị đủ giảng viên trong bộ lọc. Dòng “0 quiz” hoặc “Chưa có dữ liệu” nằm cuối danh sách. Thời gian cập nhật điểm có thể bao gồm lần sửa điểm.</p>');
+ }
+ return {render,help};
+}
+</script>

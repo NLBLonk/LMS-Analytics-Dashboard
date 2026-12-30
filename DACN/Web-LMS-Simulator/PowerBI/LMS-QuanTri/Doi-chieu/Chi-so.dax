@@ -1,0 +1,1633 @@
+// GhiDanh · Tính một lần mỗi sinh viên. Ưu tiên vai trò giảng viên trên toàn LMS.
+Sinh viên ghi danh =
+CALCULATE(DISTINCTCOUNT('GhiDanh'[MaNguoiDung]), 'GhiDanh'[HocVienHopLe] = 1)
+
+// GhiDanh · Người có ít nhất một lượt giảng dạy.
+Giảng viên =
+CALCULATE(DISTINCTCOUNT('GhiDanh'[MaNguoiDung]), 'GhiDanh'[LaGiangVien] = 1)
+
+// LopHocPhan · Số lớp phân biệt trong danh mục.
+Lớp học phần =
+DISTINCTCOUNT('LopHocPhan'[MaLopHocPhan])
+
+// HoatDong · Bỏ 173 liên kết tổng kết và thủ công của bản nền.
+Hoạt động LMS =
+CALCULATE(COUNTROWS('HoatDong'), NOT ('HoatDong'[LoaiHoatDong] IN { "course", "manual" }))
+
+// NopBai · Chỉ tính bản cuối đã gửi của sinh viên hợp lệ.
+Bản nộp đã gửi =
+CALCULATE(COUNTROWS('NopBai'), 'NopBai'[HocVienHopLe] = 1, 'NopBai'[LaBanMoiNhat] = 1, 'NopBai'[TrangThai] = "submitted" )
+
+// LanLamQuiz · Chỉ tính lượt hoàn thành của sinh viên, bỏ lượt xem thử.
+Lượt Quiz kết thúc =
+CALCULATE(COUNTROWS('LanLamQuiz'), 'LanLamQuiz'[HocVienHopLe] = 1, 'LanLamQuiz'[LaXemThu] = 0, 'LanLamQuiz'[TrangThai] = "finished")
+
+// Ngay · Ngày hoạt động gần nhất của sinh viên trên toàn bộ dữ liệu.
+Ngày tham chiếu =
+VAR Bai = CALCULATE(MAX('NopBai'[NgayCapNhat]), REMOVEFILTERS(), 'NopBai'[HocVienHopLe] = 1, 'NopBai'[LaBanMoiNhat] = 1, 'NopBai'[TrangThai] = "submitted" )
+VAR Thi = CALCULATE(MAX('LanLamQuiz'[NgayBatDau]), REMOVEFILTERS(), 'LanLamQuiz'[HocVienHopLe] = 1, 'LanLamQuiz'[LaXemThu] = 0)
+RETURN IF(ISBLANK(Bai), Thi, IF(ISBLANK(Thi), Bai, MAX(Bai, Thi)))
+
+// Ngay · Mốc dữ liệu của hàng thẻ, theo giờ Việt Nam.
+Nhãn ngày dữ liệu =
+IF(ISBLANK([Ngày tham chiếu]), "Chưa có hoạt động", FORMAT([Ngày tham chiếu], "dd/MM/yyyy"))
+
+// NopBai · Hợp hai tập mã sinh viên theo ngữ cảnh ngày và lớp, không đếm hai lần.
+SV hoạt động =
+VAR Bai = CALCULATETABLE(VALUES('NopBai'[MaNguoiDung]), 'NopBai'[HocVienHopLe] = 1, 'NopBai'[LaBanMoiNhat] = 1, 'NopBai'[TrangThai] = "submitted" )
+VAR Thi = CALCULATETABLE(VALUES('LanLamQuiz'[MaNguoiDung]), 'LanLamQuiz'[HocVienHopLe] = 1, 'LanLamQuiz'[LaXemThu] = 0)
+RETURN COUNTROWS(DISTINCT(UNION(Bai, Thi)))
+
+// NopBai · Chỉ so sánh bài có hạn gốc dương. Nộp đúng giây cuối vẫn đúng hạn.
+Tỷ lệ đúng hạn =
+VAR CoHan = CALCULATE([Bản nộp đã gửi], NOT ISBLANK('NopBai'[ChenhLechHanGiay]))
+VAR DungHan = CALCULATE([Bản nộp đã gửi], NOT ISBLANK('NopBai'[ChenhLechHanGiay]) && 'NopBai'[ChenhLechHanGiay] >= 0)
+RETURN DIVIDE(COALESCE(DungHan,0), CoHan)
+
+// LanLamQuiz · Tử số là lượt hoàn thành, mẫu số gồm cả lượt đang làm hợp lệ.
+Tỷ lệ hoàn thành Quiz =
+DIVIDE(COALESCE([Lượt Quiz kết thúc],0), CALCULATE(COUNTROWS('LanLamQuiz'), 'LanLamQuiz'[HocVienHopLe] = 1, 'LanLamQuiz'[LaXemThu] = 0))
+
+// NopBai · Thời điểm cập nhật có thể muộn hơn lần chấm đầu. Bỏ khoảng âm và dòng chờ.
+Trung vị ngày chấm =
+CALCULATE(MEDIAN('NopBai'[ThoiGianChamNgay]), 'NopBai'[HocVienHopLe] = 1, 'NopBai'[LaBanMoiNhat] = 1, 'NopBai'[TrangThai] = "submitted" )
+
+// Diem · Điểm tổng theo thang 10. Dùng bộ lọc NguonDiem để tách LMS và giả lập.
+Điểm tổng trung bình =
+CALCULATE(AVERAGE('Diem'[DiemQuyDoi10]), 'Diem'[HocVienHopLe]=1, 'Diem'[BiLoaiTru]=0, 'Diem'[AnDiemNguon]=0, 'MucDiem'[AnDiemNguon]=0, 'MucDiem'[LoaiMucDiem]="course", KEEPFILTERS('Diem'[NguonDiem]<>"ChuaCham"))
+
+// GhiDanh · Mỗi cặp sinh viên và lớp chỉ có một dòng ghi danh.
+Lượt ghi danh sinh viên =
+CALCULATE(COUNTROWS('GhiDanh'), 'GhiDanh'[HocVienHopLe] = 1)
+
+// P_Lop · Lớp hoạt động mặc định 25
+Chọn Lop =
+SELECTEDVALUE('P_Lop'[GiaTri],25)
+
+// P_Han · Nộp đúng hạn mặc định 20
+Chọn Han =
+SELECTEDVALUE('P_Han'[GiaTri],20)
+
+// P_Cham · Chấm kịp mặc định 20
+Chọn Cham =
+SELECTEDVALUE('P_Cham'[GiaTri],20)
+
+// P_Chuan · Cấu hình mặc định 20
+Chọn Chuan =
+SELECTEDVALUE('P_Chuan'[GiaTri],20)
+
+// P_Quiz · Quiz hoàn tất mặc định 15
+Chọn Quiz =
+SELECTEDVALUE('P_Quiz'[GiaTri],15)
+
+// P_Vang · Ngày vắng mặc định 35
+Chọn Vang =
+SELECTEDVALUE('P_Vang'[GiaTri],35)
+
+// P_Thieu · Thiếu bài mặc định 30
+Chọn Thieu =
+SELECTEDVALUE('P_Thieu'[GiaTri],30)
+
+// P_Diem · Điểm thấp mặc định 25
+Chọn Diem =
+SELECTEDVALUE('P_Diem'[GiaTri],25)
+
+// P_Do · Quiz bỏ dở mặc định 10
+Chọn Do =
+SELECTEDVALUE('P_Do'[GiaTri],10)
+
+// P_Nghi · Đứt hoạt động mặc định 14
+Chọn Nghi =
+SELECTEDVALUE('P_Nghi'[GiaTri],14)
+
+// P_HoatDong · Số hoạt động mặc định 5
+Chọn HoatDong =
+SELECTEDVALUE('P_HoatDong'[GiaTri],5)
+
+// P_Dat · Điểm đạt / 10 mặc định 5
+Chọn Dat =
+SELECTEDVALUE('P_Dat'[GiaTri],5)
+
+// P_Dong · Lớp đông mặc định 80
+Chọn Dong =
+SELECTEDVALUE('P_Dong'[GiaTri],80)
+
+// P_Tai · Sức chứa Quiz mặc định 100
+Chọn Tai =
+SELECTEDVALUE('P_Tai'[GiaTri],100)
+
+// P_DoHan · Hạn mỗi ngày mặc định 10
+Chọn DoHan =
+SELECTEDVALUE('P_DoHan'[GiaTri],10)
+
+// P_ChamNgay · Ngày chấm mặc định 7
+Chọn ChamNgay =
+SELECTEDVALUE('P_ChamNgay'[GiaTri],7)
+
+// P_Bao · Nguy cơ cao mặc định 70
+Chọn Bao =
+SELECTEDVALUE('P_Bao'[GiaTri],70)
+
+// P_VangBao · Cần theo dõi mặc định 40
+Chọn VangBao =
+SELECTEDVALUE('P_VangBao'[GiaTri],40)
+
+// P_LopSong · Lớp sống mặc định 85
+Chọn LopSong =
+SELECTEDVALUE('P_LopSong'[GiaTri],85)
+
+// P_TichCuc · SV hoạt động mặc định 80
+Chọn TichCuc =
+SELECTEDVALUE('P_TichCuc'[GiaTri],80)
+
+// P_Dung · Bài đúng hạn mặc định 80
+Chọn Dung =
+SELECTEDVALUE('P_Dung'[GiaTri],80)
+
+// P_Xong · Quiz xong mặc định 90
+Chọn Xong =
+SELECTEDVALUE('P_Xong'[GiaTri],90)
+
+// P_Dau · Tỷ lệ đạt mặc định 85
+Chọn Dau =
+SELECTEDVALUE('P_Dau'[GiaTri],85)
+
+// P_Cuoi · Sát hạn mặc định 15
+Chọn Cuoi =
+SELECTEDVALUE('P_Cuoi'[GiaTri],15)
+
+// P_Tot · Thiết kế mặc định 80
+Chọn Tot =
+SELECTEDVALUE('P_Tot'[GiaTri],80)
+
+// LopHocPhan · Đến ngày theo bộ lọc hiện tại.
+Đến ngày =
+MIN([Ngày tham chiếu],MAX('Ngay'[Ngay]))
+
+// LopHocPhan · SV trong lớp theo bộ lọc hiện tại.
+SV trong lớp =
+VAR d0=[Đến ngày] RETURN CALCULATE([Sinh viên ghi danh],REMOVEFILTERS('Ngay'),'GhiDanh'[NgayGhiDanh]<=d0)
+
+// LopHocPhan · Số sự kiện theo bộ lọc hiện tại.
+Số sự kiện =
+COUNTROWS('SuKien')
+
+// LopHocPhan · Người tham gia theo bộ lọc hiện tại.
+Người tham gia =
+DISTINCTCOUNT('SuKien'[MaNguoiDung])
+
+// LopHocPhan · Lượt mỗi SV theo bộ lọc hiện tại.
+Lượt mỗi SV =
+DIVIDE([Số sự kiện],[SV trong lớp])
+
+// LopHocPhan · Tỷ lệ SV hoạt động theo bộ lọc hiện tại.
+Tỷ lệ SV hoạt động =
+DIVIDE([Người tham gia],[SV trong lớp])
+
+// LopHocPhan · Lớp có SV theo bộ lọc hiện tại.
+Lớp có SV =
+COUNTROWS(FILTER(VALUES('LopHocPhan'[MaLopHocPhan]),[SV trong lớp]>0))
+
+// LopHocPhan · Lượt 30 ngày theo bộ lọc hiện tại.
+Lượt 30 ngày =
+VAR d0=[Đến ngày] RETURN CALCULATE([Số sự kiện],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>d0-30,'Ngay'[Ngay]<=d0)
+
+// LopHocPhan · Lớp sống theo bộ lọc hiện tại.
+Lớp sống =
+COUNTROWS(FILTER(VALUES('LopHocPhan'[MaLopHocPhan]),[SV trong lớp]>0 && [Lượt 30 ngày]>0))
+
+// LopHocPhan · Tỷ lệ lớp sống theo bộ lọc hiện tại.
+Tỷ lệ lớp sống =
+DIVIDE([Lớp sống]+0,[Lớp có SV])
+
+// LopHocPhan · Lớp trống theo bộ lọc hiện tại.
+Lớp trống =
+COUNTROWS(FILTER(VALUES('LopHocPhan'[MaLopHocPhan]),[SV trong lớp]>0 && NOT([Số sự kiện]>0)))
+
+// LopHocPhan · Tỷ lệ lớp trống theo bộ lọc hiện tại.
+Tỷ lệ lớp trống =
+DIVIDE([Lớp trống]+0,[Lớp có SV])
+
+// LopHocPhan · Trạng thái lớp theo bộ lọc hiện tại.
+Trạng thái lớp =
+IF([Lượt 30 ngày]>0,"Có hoạt động",IF([Số sự kiện]>0,"Tạm ngưng","Vỏ rỗng"))
+
+// LopHocPhan · Lớp phù hợp theo bộ lọc hiện tại.
+Lớp phù hợp =
+IF(NOT ISFILTERED('NhomLop'[Ten]) || [Trạng thái lớp] IN VALUES('NhomLop'[Ten]),1,0)
+
+// LopHocPhan · Hoạt động mỗi lớp theo bộ lọc hiện tại.
+Hoạt động mỗi lớp =
+DIVIDE([Hoạt động LMS],[Lớp học phần])
+
+// LopHocPhan · Bài có hạn theo bộ lọc hiện tại.
+Bài có hạn =
+CALCULATE(COUNTROWS('HoatDong'),'HoatDong'[LoaiHoatDong]="assign",'HoatDong'[HanNopGocEpoch]>0)
+
+// LopHocPhan · Có theo dõi theo bộ lọc hiện tại.
+Có theo dõi =
+CALCULATE([Hoạt động LMS],'HoatDong'[TheoDoiHoanThanh]>0)
+
+// LopHocPhan · Có sổ tổng theo bộ lọc hiện tại.
+Có sổ tổng =
+CALCULATE(COUNTROWS('MucDiem'),'MucDiem'[LoaiMucDiem]="course")
+
+// LopHocPhan · Đặt chuẩn đạt theo bộ lọc hiện tại.
+Đặt chuẩn đạt =
+CALCULATE([Có sổ tổng],'MucDiem'[NguongDatNguon]>0)
+
+// LopHocPhan · C1 theo bộ lọc hiện tại.
+C1 =
+IF([Bài có hạn]>0,1,0)
+
+// LopHocPhan · Có hạn theo bộ lọc hiện tại.
+Có hạn =
+IF([C1]=1,"✓","×")
+
+// LopHocPhan · C2 theo bộ lọc hiện tại.
+C2 =
+IF([Có theo dõi]>0,1,0)
+
+// LopHocPhan · Theo dõi theo bộ lọc hiện tại.
+Theo dõi =
+IF([C2]=1,"✓","×")
+
+// LopHocPhan · C3 theo bộ lọc hiện tại.
+C3 =
+IF([Có sổ tổng]>0,1,0)
+
+// LopHocPhan · Sổ tổng theo bộ lọc hiện tại.
+Sổ tổng =
+IF([C3]=1,"✓","×")
+
+// LopHocPhan · C4 theo bộ lọc hiện tại.
+C4 =
+IF([Đặt chuẩn đạt]>0,1,0)
+
+// LopHocPhan · Chuẩn đạt theo bộ lọc hiện tại.
+Chuẩn đạt =
+IF([C4]=1,"✓","×")
+
+// LopHocPhan · C5 theo bộ lọc hiện tại.
+C5 =
+IF([Hoạt động LMS]>=[Chọn HoatDong],1,0)
+
+// LopHocPhan · Đủ mục theo bộ lọc hiện tại.
+Đủ mục =
+IF([C5]=1,"✓","×")
+
+// LopHocPhan · Tuân thủ theo bộ lọc hiện tại.
+Tuân thủ =
+[C1]+[C2]+[C3]+[C4]+[C5]
+
+// LopHocPhan · Đạt tiêu chí theo bộ lọc hiện tại.
+Đạt tiêu chí =
+SWITCH(SELECTEDVALUE('TieuChi'[Ten]),"01 · Có hạn",AVERAGEX(VALUES('LopHocPhan'[MaLopHocPhan]),[C1]),"02 · Theo dõi",AVERAGEX(VALUES('LopHocPhan'[MaLopHocPhan]),[C2]),"03 · Điểm tổng",AVERAGEX(VALUES('LopHocPhan'[MaLopHocPhan]),[C3]),"04 · Ngưỡng đạt",AVERAGEX(VALUES('LopHocPhan'[MaLopHocPhan]),[C4]),"05 · Đủ hoạt động",AVERAGEX(VALUES('LopHocPhan'[MaLopHocPhan]),[C5]))
+
+// LopHocPhan · Chuẩn thiết kế theo bộ lọc hiện tại.
+Chuẩn thiết kế =
+AVERAGEX(VALUES('LopHocPhan'[MaLopHocPhan]),IF([Tuân thủ]>=4,1,0))
+
+// LopHocPhan · Đạt 4 tiêu chí theo bộ lọc hiện tại.
+Đạt 4 tiêu chí =
+IF([Tuân thủ]>=4,"✓ Đạt","! Rà soát")
+
+// LopHocPhan · Lớp nhiều ít dùng theo bộ lọc hiện tại.
+Lớp nhiều ít dùng =
+COUNTROWS(FILTER(VALUES('LopHocPhan'[MaLopHocPhan]),[C5]=1 && [Lượt mỗi SV]<1))
+
+// LopHocPhan · Số lượt Quiz theo bộ lọc hiện tại.
+Số lượt Quiz =
+CALCULATE(COUNTROWS('LanLamQuiz'),'LanLamQuiz'[HocVienHopLe] = 1, 'LanLamQuiz'[LaXemThu] = 0)
+
+// LopHocPhan · Chưa xong theo bộ lọc hiện tại.
+Chưa xong =
+[Số lượt Quiz]-[Lượt Quiz kết thúc]
+
+// LopHocPhan · Tỷ lệ dở theo bộ lọc hiện tại.
+Tỷ lệ dở =
+DIVIDE([Chưa xong],[Số lượt Quiz])
+
+// LopHocPhan · Phút làm theo bộ lọc hiện tại.
+Phút làm =
+CALCULATE(MEDIAN('LanLamQuiz'[Phut]),'LanLamQuiz'[HocVienHopLe] = 1, 'LanLamQuiz'[LaXemThu] = 0)
+
+// LopHocPhan · Điểm thô Quiz theo bộ lọc hiện tại.
+Điểm thô Quiz =
+CALCULATE(AVERAGE('LanLamQuiz'[TongDiemTho]),'LanLamQuiz'[HocVienHopLe] = 1, 'LanLamQuiz'[LaXemThu] = 0,'LanLamQuiz'[TrangThai]="finished")
+
+// LopHocPhan · Mẫu tại mỗi mốc 15 phút, chỉ lượt hoàn thành trong 24 giờ. Có thể bỏ sót lượt ngắn.
+Đỉnh đồng thời =
+MAXX(VALUES('DongThoi'[Luc]),CALCULATE(DISTINCTCOUNT('DongThoi'[MaNguoiDung])))
+
+// LopHocPhan · Ngày đỉnh thi theo bộ lọc hiện tại.
+Ngày đỉnh thi =
+VAR ds=TOPN(1,ALLSELECTED('DongThoi'[Ngay]),CALCULATE([Đỉnh đồng thời],REMOVEFILTERS('DongThoi'[Moc])),DESC,'DongThoi'[Ngay],ASC) RETURN MAXX(ds,'DongThoi'[Ngay])
+
+// LopHocPhan · Đang thi theo bộ lọc hiện tại.
+Đang thi =
+VAR d0=[Ngày đỉnh thi] RETURN CALCULATE([Đỉnh đồng thời],'DongThoi'[Ngay]=d0)
+
+// LopHocPhan · Sức chứa theo bộ lọc hiện tại.
+Sức chứa =
+[Chọn Tai]
+
+// LopHocPhan · Quiz dở cao theo bộ lọc hiện tại.
+Quiz dở cao =
+COUNTROWS(FILTER(VALUES('LanLamQuiz'[MaHoatDong]),[Tỷ lệ dở]>0.25))
+
+// LopHocPhan · Q25 theo bộ lọc hiện tại.
+Q25 =
+CALCULATE(PERCENTILEX.INC('LanLamQuiz','LanLamQuiz'[TongDiemTho],0.25),'LanLamQuiz'[HocVienHopLe] = 1, 'LanLamQuiz'[LaXemThu] = 0,'LanLamQuiz'[TrangThai]="finished")
+
+// LopHocPhan · Q50 theo bộ lọc hiện tại.
+Q50 =
+CALCULATE(PERCENTILEX.INC('LanLamQuiz','LanLamQuiz'[TongDiemTho],0.5),'LanLamQuiz'[HocVienHopLe] = 1, 'LanLamQuiz'[LaXemThu] = 0,'LanLamQuiz'[TrangThai]="finished")
+
+// LopHocPhan · Q75 theo bộ lọc hiện tại.
+Q75 =
+CALCULATE(PERCENTILEX.INC('LanLamQuiz','LanLamQuiz'[TongDiemTho],0.75),'LanLamQuiz'[HocVienHopLe] = 1, 'LanLamQuiz'[LaXemThu] = 0,'LanLamQuiz'[TrangThai]="finished")
+
+// LopHocPhan · Bài có hạn gửi theo bộ lọc hiện tại.
+Bài có hạn gửi =
+CALCULATE([Bản nộp đã gửi],NOT ISBLANK('NopBai'[ChenhLechHanGiay]))
+
+// LopHocPhan · Giờ cuối theo bộ lọc hiện tại.
+Giờ cuối =
+DIVIDE(CALCULATE([Bản nộp đã gửi],NOT ISBLANK('NopBai'[ChenhLechHanGiay]) && 'NopBai'[ChenhLechHanGiay]>=0 && 'NopBai'[ChenhLechHanGiay]<=3600)+0,[Bài có hạn gửi])
+
+// LopHocPhan · Tỷ lệ trễ theo bộ lọc hiện tại.
+Tỷ lệ trễ =
+IF([Bài có hạn gửi]>0,1-[Tỷ lệ đúng hạn])
+
+// LopHocPhan · Tỷ lệ nộp lại theo bộ lọc hiện tại.
+Tỷ lệ nộp lại =
+DIVIDE(CALCULATE([Bản nộp đã gửi],'NopBai'[LanNop]>0)+0,[Bản nộp đã gửi])
+
+// LopHocPhan · Chưa tìm được điểm hiển thị hợp lệ của bài, kể cả trường hợp điểm bị ẩn.
+Chờ chấm =
+VAR d0=[Đến ngày] VAR nhom=SELECTEDVALUE('KhoangTon'[Ten]) RETURN CALCULATE([Bản nộp đã gửi],'NopBai'[ChoCham]=1,KEEPFILTERS(FILTER(VALUES('NopBai'[NgayCapNhat]),VAR age0=INT(d0-'NopBai'[NgayCapNhat]) RETURN SWITCH(nhom,"0–7 ngày",age0<=7,"8–14 ngày",age0>=8 && age0<=14,"Trên 14 ngày",age0>14,TRUE()))))
+
+// LopHocPhan · Chờ trên 14 ngày theo bộ lọc hiện tại.
+Chờ trên 14 ngày =
+VAR d0=[Đến ngày] RETURN CALCULATE([Chờ chấm],KEEPFILTERS('NopBai'[NgayCapNhat]<d0-14))
+
+// LopHocPhan · Tuổi tồn theo bộ lọc hiện tại.
+Tuổi tồn =
+VAR d0=[Đến ngày] VAR ngay0=CALCULATE(MIN('NopBai'[NgayCapNhat]),'NopBai'[HocVienHopLe] = 1, 'NopBai'[LaBanMoiNhat] = 1, 'NopBai'[TrangThai] = "submitted" ,'NopBai'[ChoCham]=1) RETURN IF([Chờ chấm]>0,INT(d0-ngay0))
+
+// LopHocPhan · Mức tồn theo bộ lọc hiện tại.
+Mức tồn =
+IF([Chờ chấm]>0,SWITCH(TRUE(),[Tuổi tồn]>14,"× Quá 14 ngày",[Tuổi tồn]>7,"! Theo dõi","✓ Mới"))
+
+// LopHocPhan · Lượt có thời gian theo bộ lọc hiện tại.
+Lượt có thời gian =
+CALCULATE([Bản nộp đã gửi],NOT ISBLANK('NopBai'[ThoiGianChamNgay]))
+
+// LopHocPhan · Chấm kịp theo bộ lọc hiện tại.
+Chấm kịp =
+VAR k=[Chọn ChamNgay] RETURN DIVIDE(CALCULATE([Bản nộp đã gửi],NOT ISBLANK('NopBai'[ThoiGianChamNgay]) && 'NopBai'[ThoiGianChamNgay]<=k)+0,[Lượt có thời gian])
+
+// LopHocPhan · Lớp chấm kịp theo bộ lọc hiện tại.
+Lớp chấm kịp =
+AVERAGEX(VALUES('LopHocPhan'[MaLopHocPhan]),IF([Lượt có thời gian]>0,IF([Trung vị ngày chấm]<=[Chọn ChamNgay],1,0)))
+
+// LopHocPhan · Lượt kỳ vọng theo bộ lọc hiện tại.
+Lượt kỳ vọng =
+VAR d0=[Đến ngày] RETURN CALCULATE(COUNTROWS('KyVong'),KEEPFILTERS('KyVong'[Han]<=d0))
+
+// LopHocPhan · Bài đến hạn theo bộ lọc hiện tại.
+Bài đến hạn =
+DISTINCTCOUNT('KyVong'[MaHoatDong])
+
+// LopHocPhan · Giờ đỉnh theo bộ lọc hiện tại.
+Giờ đỉnh =
+VAR z=TOPN(1,VALUES('SuKien'[Gio]),[Số sự kiện],DESC,'SuKien'[Gio],ASC) RETURN MAXX(z,'SuKien'[Gio])
+
+// LopHocPhan · Đỉnh ngày theo bộ lọc hiện tại.
+Đỉnh ngày =
+MAXX(VALUES('Ngay'[Ngay]),[Số sự kiện])
+
+// LopHocPhan · Bình quân ngày theo bộ lọc hiện tại.
+Bình quân ngày =
+DIVIDE([Số sự kiện],COUNTROWS('Ngay'))
+
+// LopHocPhan · Ngày dồn hạn theo bộ lọc hiện tại.
+Ngày dồn hạn =
+COUNTROWS(FILTER(VALUES('Ngay'[Ngay]),[Bài đến hạn]>[Chọn DoHan]))
+
+// LopHocPhan · Tổng người theo bộ lọc hiện tại.
+Tổng người =
+DISTINCTCOUNT('GhiDanh'[MaNguoiDung])
+
+// LopHocPhan · SV mỗi GV theo bộ lọc hiện tại.
+SV mỗi GV =
+DIVIDE([Sinh viên ghi danh],[Giảng viên])
+
+// LopHocPhan · Chưa ghi danh theo bộ lọc hiện tại.
+Chưa ghi danh =
+COUNTROWS(EXCEPT(ALL('NguoiDung'[MaNguoiDung]),CALCULATETABLE(VALUES('GhiDanh'[MaNguoiDung]),REMOVEFILTERS())))
+
+// LopHocPhan · Ghi danh muộn theo bộ lọc hiện tại.
+Ghi danh muộn =
+DIVIDE(CALCULATE([Lượt ghi danh sinh viên],'GhiDanh'[TuanVao]="Sau 14 ngày")+0,[Lượt ghi danh sinh viên])
+
+// LopHocPhan · Lớp đông theo bộ lọc hiện tại.
+Lớp đông =
+COUNTROWS(FILTER(VALUES('LopHocPhan'[MaLopHocPhan]),[SV trong lớp]>=[Chọn Dong]))
+
+// LopHocPhan · Sau hết hạn theo bộ lọc hiện tại.
+Sau hết hạn =
+CALCULATE([Số sự kiện],'SuKien'[SauHan]=1)
+
+// LopHocPhan · Giảng viên lớp theo bộ lọc hiện tại.
+Giảng viên lớp =
+IF(HASONEVALUE('LopHocPhan'[Lop]),SELECTEDVALUE('GiangDay'[TenGV]))
+
+// LopHocPhan · Điểm tổng có giá trị theo bộ lọc hiện tại.
+Điểm tổng có giá trị =
+CALCULATE(COUNTROWS('Diem'),'Diem'[HocVienHopLe]=1,'Diem'[BiLoaiTru]=0,'Diem'[AnDiemNguon]=0,'MucDiem'[AnDiemNguon]=0,KEEPFILTERS('Diem'[NguonDiem]<>"ChuaCham"),'MucDiem'[LoaiMucDiem]="course",KEEPFILTERS(NOT ISBLANK('Diem'[DiemQuyDoi10])))
+
+// LopHocPhan · Dùng ngưỡng mô phỏng chung thang 10 vì sổ tổng thiếu mức đạt dương.
+Tỷ lệ đạt =
+VAR k=[Chọn Dat] RETURN DIVIDE(CALCULATE([Điểm tổng có giá trị],KEEPFILTERS('Diem'[DiemQuyDoi10]>=k))+0,[Điểm tổng có giá trị])
+
+// LopHocPhan · Lớp có điểm theo bộ lọc hiện tại.
+Lớp có điểm =
+AVERAGEX(VALUES('LopHocPhan'[MaLopHocPhan]),IF([Điểm tổng có giá trị]>0,1,0))
+
+// LopHocPhan · Điểm khuất theo bộ lọc hiện tại.
+Điểm khuất =
+CALCULATE(COUNTROWS('Diem'),FILTER('Diem','Diem'[BiLoaiTru]=1 || 'Diem'[AnDiemNguon]>0 || RELATED('MucDiem'[AnDiemNguon])>0))
+
+// LopHocPhan · Tỷ lệ điểm khuất theo bộ lọc hiện tại.
+Tỷ lệ điểm khuất =
+DIVIDE([Điểm khuất]+0,COUNTROWS('Diem'))
+
+// LopHocPhan · Lớp cực trị theo bộ lọc hiện tại.
+Lớp cực trị =
+COUNTROWS(FILTER(VALUES('LopHocPhan'[MaLopHocPhan]),[Điểm tổng có giá trị]>=10 && ([Tỷ lệ đạt]<0.4 || [Tỷ lệ đạt]>0.95)))
+
+// LopHocPhan · Điểm P25 theo bộ lọc hiện tại.
+Điểm P25 =
+CALCULATE(PERCENTILEX.INC('Diem','Diem'[DiemQuyDoi10],0.25),'Diem'[HocVienHopLe]=1,'Diem'[BiLoaiTru]=0,'Diem'[AnDiemNguon]=0,'MucDiem'[AnDiemNguon]=0,KEEPFILTERS('Diem'[NguonDiem]<>"ChuaCham"),'MucDiem'[LoaiMucDiem]="course",KEEPFILTERS(NOT ISBLANK('Diem'[DiemQuyDoi10])))
+
+// LopHocPhan · Điểm P50 theo bộ lọc hiện tại.
+Điểm P50 =
+CALCULATE(PERCENTILEX.INC('Diem','Diem'[DiemQuyDoi10],0.5),'Diem'[HocVienHopLe]=1,'Diem'[BiLoaiTru]=0,'Diem'[AnDiemNguon]=0,'MucDiem'[AnDiemNguon]=0,KEEPFILTERS('Diem'[NguonDiem]<>"ChuaCham"),'MucDiem'[LoaiMucDiem]="course",KEEPFILTERS(NOT ISBLANK('Diem'[DiemQuyDoi10])))
+
+// LopHocPhan · Điểm P75 theo bộ lọc hiện tại.
+Điểm P75 =
+CALCULATE(PERCENTILEX.INC('Diem','Diem'[DiemQuyDoi10],0.75),'Diem'[HocVienHopLe]=1,'Diem'[BiLoaiTru]=0,'Diem'[AnDiemNguon]=0,'MucDiem'[AnDiemNguon]=0,KEEPFILTERS('Diem'[NguonDiem]<>"ChuaCham"),'MucDiem'[LoaiMucDiem]="course",KEEPFILTERS(NOT ISBLANK('Diem'[DiemQuyDoi10])))
+
+// LopHocPhan · Điểm trống theo bộ lọc hiện tại.
+Điểm trống =
+CALCULATE(COUNTROWS('Diem'),'Diem'[NguonDiem]="ChuaCham")
+
+// LopHocPhan · Cần cập nhật theo bộ lọc hiện tại.
+Cần cập nhật =
+CALCULATE(COUNTROWS('MucDiem'),'MucDiem'[CanCapNhatNguon]>0)
+
+// LopHocPhan · Điểm bị loại theo bộ lọc hiện tại.
+Điểm bị loại =
+CALCULATE(COUNTROWS('Diem'),'Diem'[BiLoaiTru]>0)
+
+// LopHocPhan · Điểm bị ẩn theo bộ lọc hiện tại.
+Điểm bị ẩn =
+CALCULATE(COUNTROWS('Diem'),'Diem'[AnDiemNguon]>0)
+
+// LopHocPhan · Việc ưu tiên theo bộ lọc hiện tại.
+Việc ưu tiên =
+SWITCH(TRUE(),[Chờ trên 14 ngày]>0,"Chờ chấm quá 14 ngày",[Tỷ lệ dở]>0.25,"Quiz chưa xong",[SV trong lớp]>0 && NOT([Số sự kiện]>0),"Lớp vỏ rỗng",[C3]=0,"Thiếu sổ tổng",[Giờ cuối]>[Chọn Cuoi]/100,"Nộp sát hạn")
+
+// LopHocPhan · Ưu tiên theo bộ lọc hiện tại.
+Ưu tiên =
+VAR k=SWITCH([Việc ưu tiên],"Chờ chấm quá 14 ngày",5,"Quiz chưa xong",4,"Lớp vỏ rỗng",3,"Thiếu sổ tổng",2,"Nộp sát hạn",1) RETURN IF(k>0,k*[SV trong lớp])
+
+// LopHocPhan · Trung bình có trọng số trên các chỉ số có mẫu số. Điều chỉnh trọng số ở trang Tham số.
+Điểm sức khỏe =
+VAR tong=[Chọn Lop]+[Chọn Han]+[Chọn Cham]+[Chọn Chuan]+[Chọn Quiz] VAR trongso=tong-IF(ISBLANK([Tỷ lệ lớp sống]),[Chọn Lop],0)-IF(ISBLANK([Tỷ lệ đúng hạn]),[Chọn Han],0)-IF(ISBLANK([Chấm kịp]),[Chọn Cham],0)-IF(ISBLANK([Chuẩn thiết kế]),[Chọn Chuan],0)-IF(ISBLANK([Tỷ lệ hoàn thành Quiz]),[Chọn Quiz],0) RETURN DIVIDE(100*([Chọn Lop]*[Tỷ lệ lớp sống]+[Chọn Han]*[Tỷ lệ đúng hạn]+[Chọn Cham]*[Chấm kịp]+[Chọn Chuan]*[Chuẩn thiết kế]+[Chọn Quiz]*[Tỷ lệ hoàn thành Quiz]),trongso)
+
+// LopHocPhan · Tuần xét theo bộ lọc hiện tại.
+Tuần xét =
+SELECTEDVALUE('TheoDoi'[TuanLui],0)
+
+// LopHocPhan · Mốc xét theo bộ lọc hiện tại.
+Mốc xét =
+SELECTEDVALUE('TheoDoi'[Moc],[Ngày tham chiếu])
+
+// LopHocPhan · Vắng ngày theo bộ lọc hiện tại.
+Vắng ngày =
+VAR k=[Tuần xét] RETURN CALCULATE(MAX('TheoDoi'[Nghi]),'TheoDoi'[TuanLui]=k)
+
+// LopHocPhan · Thiếu bài theo bộ lọc hiện tại.
+Thiếu bài =
+VAR k=[Tuần xét] VAR n=CALCULATE(SUM('TheoDoi'[PhaiNop]),'TheoDoi'[TuanLui]=k) RETURN DIVIDE(n-CALCULATE(SUM('TheoDoi'[DaNop]),'TheoDoi'[TuanLui]=k),n)
+
+// LopHocPhan · Quiz dở dang theo bộ lọc hiện tại.
+Quiz dở dang =
+VAR k=[Tuần xét] RETURN CALCULATE(SUM('TheoDoi'[SoDo]),'TheoDoi'[TuanLui]=k)
+
+// LopHocPhan · Điểm tạm theo bộ lọc hiện tại.
+Điểm tạm =
+VAR k=[Tuần xét] RETURN CALCULATE(AVERAGE('TheoDoi'[DiemTam]),'TheoDoi'[TuanLui]=k)
+
+// LopHocPhan · Điểm cao nhất của các lớp. Không phạt thành phần chưa có điểm. Bão hòa sau ba lượt Quiz dở.
+Điểm nguy cơ =
+VAR k=[Tuần xét] VAR a0=[Chọn Vang] VAR a1=[Chọn Thieu] VAR a2=[Chọn Diem] VAR a3=[Chọn Do] VAR d0=[Chọn Nghi] VAR g0=[Chọn Dat] RETURN CALCULATE(MAXX('TheoDoi',DIVIDE(100*(a0*MIN(1,DIVIDE('TheoDoi'[Nghi],d0))+a1*DIVIDE('TheoDoi'[PhaiNop]-'TheoDoi'[DaNop],'TheoDoi'[PhaiNop],0)+IF(ISBLANK('TheoDoi'[DiemTam]),0,a2*MAX(0,1-DIVIDE('TheoDoi'[DiemTam],g0)))+a3*MIN(1,DIVIDE('TheoDoi'[SoDo],3))),a0+a1+a2+a3)),'TheoDoi'[TuanLui]=k)
+
+// LopHocPhan · Đóng góp theo bộ lọc hiện tại.
+Đóng góp =
+VAR k=[Tuần xét] VAR a0=[Chọn Vang] VAR a1=[Chọn Thieu] VAR a2=[Chọn Diem] VAR a3=[Chọn Do] VAR d0=[Chọn Nghi] VAR g0=[Chọn Dat] VAR ds=TOPN(1,FILTER('TheoDoi','TheoDoi'[TuanLui]=k),DIVIDE(100*(a0*MIN(1,DIVIDE('TheoDoi'[Nghi],d0))+a1*DIVIDE('TheoDoi'[PhaiNop]-'TheoDoi'[DaNop],'TheoDoi'[PhaiNop],0)+IF(ISBLANK('TheoDoi'[DiemTam]),0,a2*MAX(0,1-DIVIDE('TheoDoi'[DiemTam],g0)))+a3*MIN(1,DIVIDE('TheoDoi'[SoDo],3))),a0+a1+a2+a3),DESC,'TheoDoi'[MaLopHocPhan],ASC) RETURN IF(HASONEVALUE('HoSo'[SinhVien]),MAXX(ds,DIVIDE(100*(SWITCH(SELECTEDVALUE('YeuTo'[Ten]),"Vắng",a0*MIN(1,DIVIDE('TheoDoi'[Nghi],d0)),"Thiếu bài",a1*DIVIDE('TheoDoi'[PhaiNop]-'TheoDoi'[DaNop],'TheoDoi'[PhaiNop],0),"Điểm thấp",IF(ISBLANK('TheoDoi'[DiemTam]),0,a2*MAX(0,1-DIVIDE('TheoDoi'[DiemTam],g0))),"Quiz dở",a3*MIN(1,DIVIDE('TheoDoi'[SoDo],3)))),a0+a1+a2+a3)))
+
+// LopHocPhan · Nhóm nguy cơ theo bộ lọc hiện tại.
+Nhóm nguy cơ =
+VAR x0=[Điểm nguy cơ] RETURN IF(NOT ISBLANK(x0),SWITCH(TRUE(),x0>=[Chọn Bao],"Nguy cơ",x0>=[Chọn VangBao],"Theo dõi","Ổn định"))
+
+// LopHocPhan · Điểm cảnh báo theo bộ lọc hiện tại.
+Điểm cảnh báo =
+IF([Nhóm nguy cơ] IN VALUES('MucCanhBao'[Ten]),[Điểm nguy cơ])
+
+// LopHocPhan · Nguy cơ cao theo bộ lọc hiện tại.
+Nguy cơ cao =
+VAR k=[Tuần xét] VAR a0=[Chọn Vang] VAR a1=[Chọn Thieu] VAR a2=[Chọn Diem] VAR a3=[Chọn Do] VAR d0=[Chọn Nghi] VAR g0=[Chọn Dat] VAR nguong=[Chọn Bao] VAR theo=[Chọn VangBao] VAR rows0=FILTER('TheoDoi','TheoDoi'[TuanLui]=k) VAR ds=GROUPBY(ADDCOLUMNS(rows0,"@r",DIVIDE(100*(a0*MIN(1,DIVIDE('TheoDoi'[Nghi],d0))+a1*DIVIDE('TheoDoi'[PhaiNop]-'TheoDoi'[DaNop],'TheoDoi'[PhaiNop],0)+IF(ISBLANK('TheoDoi'[DiemTam]),0,a2*MAX(0,1-DIVIDE('TheoDoi'[DiemTam],g0)))+a3*MIN(1,DIVIDE('TheoDoi'[SoDo],3))),a0+a1+a2+a3)),'TheoDoi'[MaNguoiDung],"@maxr",MAXX(CURRENTGROUP(),[@r])) RETURN IF(COUNTROWS(rows0)>0,COUNTROWS(FILTER(ds,NOT ISBLANK([@maxr]) && [@maxr]>=nguong))+0)
+
+// LopHocPhan · Theo dõi thêm theo bộ lọc hiện tại.
+Theo dõi thêm =
+VAR k=[Tuần xét] VAR a0=[Chọn Vang] VAR a1=[Chọn Thieu] VAR a2=[Chọn Diem] VAR a3=[Chọn Do] VAR d0=[Chọn Nghi] VAR g0=[Chọn Dat] VAR nguong=[Chọn Bao] VAR theo=[Chọn VangBao] VAR rows0=FILTER('TheoDoi','TheoDoi'[TuanLui]=k) VAR ds=GROUPBY(ADDCOLUMNS(rows0,"@r",DIVIDE(100*(a0*MIN(1,DIVIDE('TheoDoi'[Nghi],d0))+a1*DIVIDE('TheoDoi'[PhaiNop]-'TheoDoi'[DaNop],'TheoDoi'[PhaiNop],0)+IF(ISBLANK('TheoDoi'[DiemTam]),0,a2*MAX(0,1-DIVIDE('TheoDoi'[DiemTam],g0)))+a3*MIN(1,DIVIDE('TheoDoi'[SoDo],3))),a0+a1+a2+a3)),'TheoDoi'[MaNguoiDung],"@maxr",MAXX(CURRENTGROUP(),[@r])) RETURN IF(COUNTROWS(rows0)>0,COUNTROWS(FILTER(ds,NOT ISBLANK([@maxr]) && [@maxr]>=theo && [@maxr]<nguong))+0)
+
+// LopHocPhan · Ổn định theo bộ lọc hiện tại.
+Ổn định =
+VAR k=[Tuần xét] VAR a0=[Chọn Vang] VAR a1=[Chọn Thieu] VAR a2=[Chọn Diem] VAR a3=[Chọn Do] VAR d0=[Chọn Nghi] VAR g0=[Chọn Dat] VAR nguong=[Chọn Bao] VAR theo=[Chọn VangBao] VAR rows0=FILTER('TheoDoi','TheoDoi'[TuanLui]=k) VAR ds=GROUPBY(ADDCOLUMNS(rows0,"@r",DIVIDE(100*(a0*MIN(1,DIVIDE('TheoDoi'[Nghi],d0))+a1*DIVIDE('TheoDoi'[PhaiNop]-'TheoDoi'[DaNop],'TheoDoi'[PhaiNop],0)+IF(ISBLANK('TheoDoi'[DiemTam]),0,a2*MAX(0,1-DIVIDE('TheoDoi'[DiemTam],g0)))+a3*MIN(1,DIVIDE('TheoDoi'[SoDo],3))),a0+a1+a2+a3)),'TheoDoi'[MaNguoiDung],"@maxr",MAXX(CURRENTGROUP(),[@r])) RETURN IF(COUNTROWS(rows0)>0,COUNTROWS(FILTER(ds,NOT ISBLANK([@maxr]) && [@maxr]<theo))+0)
+
+// LopHocPhan · SV được xét theo bộ lọc hiện tại.
+SV được xét =
+VAR k=[Tuần xét] RETURN CALCULATE(DISTINCTCOUNT('TheoDoi'[MaNguoiDung]),'TheoDoi'[TuanLui]=k)
+
+// LopHocPhan · Tỷ lệ nguy cơ theo bộ lọc hiện tại.
+Tỷ lệ nguy cơ =
+DIVIDE([Nguy cơ cao],[SV được xét])
+
+// LopHocPhan · Đứt hoạt động theo bộ lọc hiện tại.
+Đứt hoạt động =
+VAR k=[Tuần xét] VAR n=[Chọn Nghi] RETURN CALCULATE(COUNTROWS(FILTER(VALUES('TheoDoi'[MaNguoiDung]),CALCULATE(MIN('TheoDoi'[Nghi]))>=n))+0,'TheoDoi'[TuanLui]=k)
+
+// LopHocPhan · Tỷ lệ ngắt theo bộ lọc hiện tại.
+Tỷ lệ ngắt =
+DIVIDE([Đứt hoạt động],[SV được xét])
+
+// LopHocPhan · Mới vào nhóm đỏ theo bộ lọc hiện tại.
+Mới vào nhóm đỏ =
+VAR k=[Tuần xét] VAR a0=[Chọn Vang] VAR a1=[Chọn Thieu] VAR a2=[Chọn Diem] VAR a3=[Chọn Do] VAR d0=[Chọn Nghi] VAR g0=[Chọn Dat] VAR nguong=[Chọn Bao] VAR theo=[Chọn VangBao] VAR rows0=FILTER('TheoDoi','TheoDoi'[TuanLui]=k) VAR ds=GROUPBY(ADDCOLUMNS(rows0,"@r",DIVIDE(100*(a0*MIN(1,DIVIDE('TheoDoi'[Nghi],d0))+a1*DIVIDE('TheoDoi'[PhaiNop]-'TheoDoi'[DaNop],'TheoDoi'[PhaiNop],0)+IF(ISBLANK('TheoDoi'[DiemTam]),0,a2*MAX(0,1-DIVIDE('TheoDoi'[DiemTam],g0)))+a3*MIN(1,DIVIDE('TheoDoi'[SoDo],3))),a0+a1+a2+a3)),'TheoDoi'[MaNguoiDung],"@maxr",MAXX(CURRENTGROUP(),[@r])) VAR hien=SELECTCOLUMNS(FILTER(ds,[@maxr]>=nguong),"id0",'TheoDoi'[MaNguoiDung]) VAR truoc=CALCULATETABLE(DISTINCT('TheoDoi'[MaNguoiDung]),FILTER(ALL('TheoDoi'[Moc],'TheoDoi'[TuanLui]),'TheoDoi'[TuanLui]=k+1),FILTER(CALCULATETABLE('TheoDoi',REMOVEFILTERS('TheoDoi'[Moc],'TheoDoi'[TuanLui])),'TheoDoi'[TuanLui]=k+1 && DIVIDE(100*(a0*MIN(1,DIVIDE('TheoDoi'[Nghi],d0))+a1*DIVIDE('TheoDoi'[PhaiNop]-'TheoDoi'[DaNop],'TheoDoi'[PhaiNop],0)+IF(ISBLANK('TheoDoi'[DiemTam]),0,a2*MAX(0,1-DIVIDE('TheoDoi'[DiemTam],g0)))+a3*MIN(1,DIVIDE('TheoDoi'[SoDo],3))),a0+a1+a2+a3)>=nguong)) RETURN IF(k<12 && COUNTROWS(ds)>0,COUNTROWS(EXCEPT(hien,truoc))+0)
+
+// LopHocPhan · Thoát nhóm đỏ theo bộ lọc hiện tại.
+Thoát nhóm đỏ =
+VAR k=[Tuần xét] VAR a0=[Chọn Vang] VAR a1=[Chọn Thieu] VAR a2=[Chọn Diem] VAR a3=[Chọn Do] VAR d0=[Chọn Nghi] VAR g0=[Chọn Dat] VAR nguong=[Chọn Bao] VAR theo=[Chọn VangBao] VAR rows0=FILTER('TheoDoi','TheoDoi'[TuanLui]=k) VAR ds=GROUPBY(ADDCOLUMNS(rows0,"@r",DIVIDE(100*(a0*MIN(1,DIVIDE('TheoDoi'[Nghi],d0))+a1*DIVIDE('TheoDoi'[PhaiNop]-'TheoDoi'[DaNop],'TheoDoi'[PhaiNop],0)+IF(ISBLANK('TheoDoi'[DiemTam]),0,a2*MAX(0,1-DIVIDE('TheoDoi'[DiemTam],g0)))+a3*MIN(1,DIVIDE('TheoDoi'[SoDo],3))),a0+a1+a2+a3)),'TheoDoi'[MaNguoiDung],"@maxr",MAXX(CURRENTGROUP(),[@r])) VAR hien=SELECTCOLUMNS(FILTER(ds,[@maxr]>=nguong),"id0",'TheoDoi'[MaNguoiDung]) VAR truoc=CALCULATETABLE(DISTINCT('TheoDoi'[MaNguoiDung]),FILTER(ALL('TheoDoi'[Moc],'TheoDoi'[TuanLui]),'TheoDoi'[TuanLui]=k+1),FILTER(CALCULATETABLE('TheoDoi',REMOVEFILTERS('TheoDoi'[Moc],'TheoDoi'[TuanLui])),'TheoDoi'[TuanLui]=k+1 && DIVIDE(100*(a0*MIN(1,DIVIDE('TheoDoi'[Nghi],d0))+a1*DIVIDE('TheoDoi'[PhaiNop]-'TheoDoi'[DaNop],'TheoDoi'[PhaiNop],0)+IF(ISBLANK('TheoDoi'[DiemTam]),0,a2*MAX(0,1-DIVIDE('TheoDoi'[DiemTam],g0)))+a3*MIN(1,DIVIDE('TheoDoi'[SoDo],3))),a0+a1+a2+a3)>=nguong)) RETURN IF(k<12 && COUNTROWS(ds)>0,COUNTROWS(EXCEPT(truoc,hien))+0)
+
+// LopHocPhan · Vào nhóm đỏ âm theo bộ lọc hiện tại.
+Vào nhóm đỏ âm =
+-[Mới vào nhóm đỏ]
+
+// LopHocPhan · Hệ số Pearson theo cặp SV và lớp có cả hai tín hiệu. Không dùng để kết luận nguyên nhân.
+Tương quan =
+VAR duLieu=FILTER('TheoDoi','TheoDoi'[TuanLui]=0 && NOT ISBLANK('TheoDoi'[DiemTam])) VAR ds0=FILTER(ADDCOLUMNS(duLieu,"@x",SWITCH(SELECTEDVALUE('TinHieu'[Ten]),"Đúng hạn",DIVIDE('TheoDoi'[DungHan],'TheoDoi'[PhaiNop]),"Điểm Quiz",'TheoDoi'[DiemQuiz],"Bài đã gửi",'TheoDoi'[DaNop],"Quiz xong",'TheoDoi'[SoXong])),NOT ISBLANK([@x])) VAR tbX=AVERAGEX(ds0,[@x]) VAR tbY=AVERAGEX(ds0,'TheoDoi'[DiemTam]) RETURN IF(COUNTROWS(ds0)>=3,DIVIDE(SUMX(ds0,([@x]-tbX)*('TheoDoi'[DiemTam]-tbY)),SQRT(SUMX(ds0,([@x]-tbX)^2)*SUMX(ds0,('TheoDoi'[DiemTam]-tbY)^2))))
+
+// LopHocPhan · Số qua bước theo bộ lọc hiện tại.
+Số qua bước =
+VAR ds0=CALCULATETABLE(VALUES('GhiDanh'[MaNguoiDung]),'GhiDanh'[HocVienHopLe]=1) VAR ds1=INTERSECT(ds0,VALUES('SuKien'[MaNguoiDung])) VAR ds2=INTERSECT(ds1,CALCULATETABLE(VALUES('TheoDoi'[MaNguoiDung]),'TheoDoi'[TuanLui]=0,'TheoDoi'[PhaiNop]>0 && 'TheoDoi'[DaNop]*2>='TheoDoi'[PhaiNop])) VAR n=[Chọn Dat] VAR ds3=INTERSECT(ds2,CALCULATETABLE(VALUES('TheoDoi'[MaNguoiDung]),'TheoDoi'[TuanLui]=0,'TheoDoi'[DiemTam]>=n)) RETURN SWITCH(SELECTEDVALUE('CacBuoc'[Ten]),"1 · Ghi danh",COUNTROWS(ds0),"2 · Hoạt động",COUNTROWS(ds1),"3 · Nộp ≥50%",COUNTROWS(ds2),"4 · Đạt điểm",COUNTROWS(ds3))
+
+// LopHocPhan · Số ngoại lệ theo bộ lọc hiện tại.
+Số ngoại lệ =
+SUM('NgoaiLe'[SoLoi])
+
+// LopHocPhan · Chỉ số tham khảo từ sáu phép kiểm trên toàn nguồn. Một dòng có thể vi phạm nhiều điều kiện.
+Tin cậy mẫu =
+1-DIVIDE([Số ngoại lệ],SUM('KiemKe'[SoDong]))
+
+// LopHocPhan · Khoảng cách giữa lúc nạp báo cáo và ngày hoạt động cuối, không phải lần ETL nguồn.
+Trễ dữ liệu =
+VAR m0=MAX('KiemKe'[LucNap]) RETURN IF(NOT ISBLANK(m0) && NOT ISBLANK([Ngày tham chiếu]),INT(m0)-INT([Ngày tham chiếu]))
+
+// LopHocPhan · Số bị loại theo bộ lọc hiện tại.
+Số bị loại =
+SWITCH(SELECTEDVALUE('LoaiTru'[Ten]),"Quiz xem thử",CALCULATE(COUNTROWS('LanLamQuiz'),'LanLamQuiz'[LaXemThu]=1),"GV trong ghi danh",[Giảng viên],"Tài khoản ngoài tệp",CALCULATE(COUNTROWS('NguoiDung'),'NguoiDung'[CoTrongTepNguon]=0))
+
+// LopHocPhan · Tỷ lệ cấu hình theo bộ lọc hiện tại.
+Tỷ lệ cấu hình =
+SWITCH(SELECTEDVALUE('TieuChuan'[Ten]),"Điểm tổng",AVERAGEX(VALUES('LopHocPhan'[MaLopHocPhan]),[C3]),"Hạn bài tập",DIVIDE([Bài có hạn],CALCULATE(COUNTROWS('HoatDong'),'HoatDong'[LoaiHoatDong]="assign")),"Theo dõi",DIVIDE([Có theo dõi],[Hoạt động LMS]),"Ngưỡng điểm",DIVIDE(CALCULATE(COUNTROWS('MucDiem'),'MucDiem'[NguongDatNguon]>0)+0,COUNTROWS('MucDiem')),"Không cần cập nhật",1-DIVIDE([Cần cập nhật],COUNTROWS('MucDiem')),"Liên kết mẫu",1-DIVIDE(CALCULATE([Số ngoại lệ],'NgoaiLe'[VanDe] IN {"Thiếu lớp","Thiếu mục điểm","Thiếu hoạt động"}),SUM('KiemKe'[SoDong])))
+
+// LopHocPhan · Lớp đang xem theo bộ lọc hiện tại.
+Lớp đang xem =
+SELECTEDVALUE('LopHocPhan'[Lop],"Chọn một lớp hoặc mở từ bảng lớp")
+
+// LopHocPhan · SV đang xem theo bộ lọc hiện tại.
+SV đang xem =
+SELECTEDVALUE('HoSo'[SinhVien],"Chọn một sinh viên có quyền xem")
+
+// LopHocPhan · Sự kiện cá nhân theo bộ lọc hiện tại.
+Sự kiện cá nhân =
+IF(HASONEVALUE('HoSo'[SinhVien]),CALCULATE([Số sự kiện],TREATAS(VALUES('HoSo'[MaNguoiDung]),'SuKien'[MaNguoiDung])))
+
+// LopHocPhan · Cập nhật cá nhân theo bộ lọc hiện tại.
+Cập nhật cá nhân =
+IF(HASONEVALUE('HoSo'[SinhVien]),CALCULATE(COUNTROWS('Diem'),TREATAS(VALUES('HoSo'[MaNguoiDung]),'Diem'[MaNguoiDung]),'Diem'[NguonDiem]<>"ChuaCham"))
+
+// LopHocPhan · Mức chung lớp theo bộ lọc hiện tại.
+Mức chung lớp =
+VAR hk=VALUES('LopHocPhan'[Ky]) RETURN CALCULATE(AVERAGEX(VALUES('LopHocPhan'[MaLopHocPhan]),[Số sự kiện]+0),REMOVEFILTERS('LopHocPhan'),hk)
+
+// LopHocPhan · Phổ chung theo bộ lọc hiện tại.
+Phổ chung =
+VAR hk=VALUES('LopHocPhan'[Ky]) RETURN CALCULATE(AVERAGEX(VALUES('LopHocPhan'[MaLopHocPhan]),[Điểm tổng có giá trị]+0),REMOVEFILTERS('LopHocPhan'),hk)
+
+// LopHocPhan · Chọn kỳ theo bộ lọc hiện tại.
+Chọn kỳ =
+IF(NOT([Lớp học phần]>0),"Không có dữ liệu cho bộ lọc hiện tại · Xóa bộ lọc",SELECTEDVALUE('Ngay'[NamSuKien],"Toàn kỳ") & "   /   " & FORMAT([Lớp học phần],"#,0") & " lớp")
+
+// LopHocPhan · Năm hiện tại theo bộ lọc hiện tại.
+Năm hiện tại =
+VAR y0=MAX('Ngay'[Nam]) RETURN CALCULATE([Người tham gia],'Ngay'[Nam]=y0)
+
+// LopHocPhan · Năm trước theo bộ lọc hiện tại.
+Năm trước =
+VAR y0=MAX('Ngay'[Nam]) RETURN CALCULATE([Người tham gia],REMOVEFILTERS('Ngay'[NamSuKien]),'Ngay'[Nam]=y0-1)
+
+// LopHocPhan · Ghi danh năm trước theo bộ lọc hiện tại.
+Ghi danh năm trước =
+VAR y0=MAX('Ngay'[Nam]) RETURN CALCULATE([Lượt ghi danh sinh viên],REMOVEFILTERS('Ngay'[NamSuKien]),'Ngay'[Nam]=y0-1)
+
+// LopHocPhan · Điểm năm trước theo bộ lọc hiện tại.
+Điểm năm trước =
+VAR y0=MAX('Ngay'[Nam]) RETURN CALCULATE([Điểm tổng có giá trị],REMOVEFILTERS('Ngay'[NamSuKien]),'Ngay'[Nam]=y0-1)
+
+// LopHocPhan · So sánh đăng ký theo bộ lọc hiện tại.
+So sánh đăng ký =
+VAR y0=MAX('Ngay'[Nam]) RETURN CALCULATE([Lượt ghi danh sinh viên],'Ngay'[Nam]=y0)
+
+// LopHocPhan · Tỷ lệ xanh theo bộ lọc hiện tại.
+Tỷ lệ xanh =
+DIVIDE([Chọn Tot],100)
+
+// LopHocPhan · Trung bình GV theo bộ lọc hiện tại.
+Trung bình GV =
+CALCULATE([SV mỗi GV],REMOVEFILTERS('LopHocPhan'[Lop]))
+
+// LopHocPhan · Cỡ mẫu tuần theo bộ lọc hiện tại.
+Cỡ mẫu tuần =
+VAR k=[Tuần xét] RETURN CALCULATE([Tỷ lệ ngắt],REMOVEFILTERS('TheoDoi'[Moc]),'TheoDoi'[TuanLui]=k+1)
+
+// LopHocPhan · Chú thích chấm theo bộ lọc hiện tại.
+Chú thích chấm =
+"Ước tính từ lần cập nhật điểm, có thể bị sửa về sau."
+
+// LopHocPhan · Sắc giờ theo bộ lọc hiện tại.
+Sắc giờ =
+SWITCH(TRUE(),[Bình quân ngày]>=5,"#69B895",[Bình quân ngày]>=2,"#A3DCC2",[Bình quân ngày]>0,"#D8F0E2","#FAFCFB")
+
+// LopHocPhan · Sắc hạn theo bộ lọc hiện tại.
+Sắc hạn =
+SWITCH(TRUE(),[Bài đến hạn]>[Chọn DoHan],"#FFCBBF",[Bài đến hạn]>0,"#CCEBDA","#FAFCFB")
+
+// LopHocPhan · Số · Điểm sức khỏe theo bộ lọc hiện tại.
+Số · Điểm sức khỏe =
+IF(ISBLANK([Điểm sức khỏe]),"—",FORMAT([Điểm sức khỏe],"0.0","vi-VN"))
+
+// LopHocPhan · Đổi · Điểm sức khỏe theo bộ lọc hiện tại.
+Đổi · Điểm sức khỏe =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Điểm sức khỏe],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Điểm sức khỏe],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Điểm sức khỏe]),"Chưa có dữ liệu",IF([Điểm sức khỏe]>=80,"✓  ",IF([Điểm sức khỏe]<60,"×  ","!  ")) & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0.0","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Điểm sức khỏe theo bộ lọc hiện tại.
+Màu · Điểm sức khỏe =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Điểm sức khỏe],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Điểm sức khỏe],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF([Điểm sức khỏe]>=80,"#136A47",IF([Điểm sức khỏe]<60,"#AE332A","#9A5D02"))
+
+// LopHocPhan · Số · Tỷ lệ lớp sống theo bộ lọc hiện tại.
+Số · Tỷ lệ lớp sống =
+IF(ISBLANK([Tỷ lệ lớp sống]),"—",FORMAT([Tỷ lệ lớp sống],"0.0%","vi-VN"))
+
+// LopHocPhan · Đổi · Tỷ lệ lớp sống theo bộ lọc hiện tại.
+Đổi · Tỷ lệ lớp sống =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Tỷ lệ lớp sống],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Tỷ lệ lớp sống],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Tỷ lệ lớp sống]),"Chưa có dữ liệu",IF([Tỷ lệ lớp sống]>=[Chọn LopSong]/100,"✓  ",IF([Tỷ lệ lớp sống]<0.7,"×  ","!  ")) & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"0.0%","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Tỷ lệ lớp sống theo bộ lọc hiện tại.
+Màu · Tỷ lệ lớp sống =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Tỷ lệ lớp sống],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Tỷ lệ lớp sống],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF([Tỷ lệ lớp sống]>=[Chọn LopSong]/100,"#136A47",IF([Tỷ lệ lớp sống]<0.7,"#AE332A","#9A5D02"))
+
+// LopHocPhan · Số · Tỷ lệ SV hoạt động theo bộ lọc hiện tại.
+Số · Tỷ lệ SV hoạt động =
+IF(ISBLANK([Tỷ lệ SV hoạt động]),"—",FORMAT([Tỷ lệ SV hoạt động],"0.0%","vi-VN"))
+
+// LopHocPhan · Đổi · Tỷ lệ SV hoạt động theo bộ lọc hiện tại.
+Đổi · Tỷ lệ SV hoạt động =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Tỷ lệ SV hoạt động],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Tỷ lệ SV hoạt động],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Tỷ lệ SV hoạt động]),"Chưa có dữ liệu",IF([Tỷ lệ SV hoạt động]>=[Chọn TichCuc]/100,"✓  ",IF([Tỷ lệ SV hoạt động]<0.6,"×  ","!  ")) & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"0.0%","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Tỷ lệ SV hoạt động theo bộ lọc hiện tại.
+Màu · Tỷ lệ SV hoạt động =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Tỷ lệ SV hoạt động],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Tỷ lệ SV hoạt động],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF([Tỷ lệ SV hoạt động]>=[Chọn TichCuc]/100,"#136A47",IF([Tỷ lệ SV hoạt động]<0.6,"#AE332A","#9A5D02"))
+
+// LopHocPhan · Nhịp · Tỷ lệ SV hoạt động theo bộ lọc hiện tại.
+Nhịp · Tỷ lệ SV hoạt động =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([Tỷ lệ SV hoạt động],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")
+
+// LopHocPhan · Số · Tỷ lệ đúng hạn theo bộ lọc hiện tại.
+Số · Tỷ lệ đúng hạn =
+IF(ISBLANK([Tỷ lệ đúng hạn]),"—",FORMAT([Tỷ lệ đúng hạn],"0.0%","vi-VN"))
+
+// LopHocPhan · Đổi · Tỷ lệ đúng hạn theo bộ lọc hiện tại.
+Đổi · Tỷ lệ đúng hạn =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Tỷ lệ đúng hạn],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Tỷ lệ đúng hạn],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Tỷ lệ đúng hạn]),"Chưa có dữ liệu",IF([Tỷ lệ đúng hạn]>=[Chọn Dung]/100,"✓  ",IF([Tỷ lệ đúng hạn]<0.69,"×  ","!  ")) & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"0.0%","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Tỷ lệ đúng hạn theo bộ lọc hiện tại.
+Màu · Tỷ lệ đúng hạn =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Tỷ lệ đúng hạn],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Tỷ lệ đúng hạn],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF([Tỷ lệ đúng hạn]>=[Chọn Dung]/100,"#136A47",IF([Tỷ lệ đúng hạn]<0.69,"#AE332A","#9A5D02"))
+
+// LopHocPhan · Nhịp · Tỷ lệ đúng hạn theo bộ lọc hiện tại.
+Nhịp · Tỷ lệ đúng hạn =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([Tỷ lệ đúng hạn],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")
+
+// LopHocPhan · Số · Tỷ lệ hoàn thành Quiz theo bộ lọc hiện tại.
+Số · Tỷ lệ hoàn thành Quiz =
+IF(ISBLANK([Tỷ lệ hoàn thành Quiz]),"—",FORMAT([Tỷ lệ hoàn thành Quiz],"0.0%","vi-VN"))
+
+// LopHocPhan · Đổi · Tỷ lệ hoàn thành Quiz theo bộ lọc hiện tại.
+Đổi · Tỷ lệ hoàn thành Quiz =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Tỷ lệ hoàn thành Quiz],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Tỷ lệ hoàn thành Quiz],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Tỷ lệ hoàn thành Quiz]),"Chưa có dữ liệu",IF([Tỷ lệ hoàn thành Quiz]>=[Chọn Xong]/100,"✓  ",IF([Tỷ lệ hoàn thành Quiz]<0.75,"×  ","!  ")) & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"0.0%","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Tỷ lệ hoàn thành Quiz theo bộ lọc hiện tại.
+Màu · Tỷ lệ hoàn thành Quiz =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Tỷ lệ hoàn thành Quiz],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Tỷ lệ hoàn thành Quiz],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF([Tỷ lệ hoàn thành Quiz]>=[Chọn Xong]/100,"#136A47",IF([Tỷ lệ hoàn thành Quiz]<0.75,"#AE332A","#9A5D02"))
+
+// LopHocPhan · Nhịp · Tỷ lệ hoàn thành Quiz theo bộ lọc hiện tại.
+Nhịp · Tỷ lệ hoàn thành Quiz =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([Tỷ lệ hoàn thành Quiz],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")
+
+// LopHocPhan · Số · Tỷ lệ đạt theo bộ lọc hiện tại.
+Số · Tỷ lệ đạt =
+IF(ISBLANK([Tỷ lệ đạt]),"—",FORMAT([Tỷ lệ đạt],"0.0%","vi-VN"))
+
+// LopHocPhan · Đổi · Tỷ lệ đạt theo bộ lọc hiện tại.
+Đổi · Tỷ lệ đạt =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Tỷ lệ đạt],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Tỷ lệ đạt],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Tỷ lệ đạt]),"Chưa có dữ liệu",IF([Tỷ lệ đạt]>=[Chọn Dau]/100,"✓  ",IF([Tỷ lệ đạt]<0.7,"×  ","!  ")) & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"0.0%","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Tỷ lệ đạt theo bộ lọc hiện tại.
+Màu · Tỷ lệ đạt =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Tỷ lệ đạt],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Tỷ lệ đạt],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF([Tỷ lệ đạt]>=[Chọn Dau]/100,"#136A47",IF([Tỷ lệ đạt]<0.7,"#AE332A","#9A5D02"))
+
+// LopHocPhan · Nhịp · Tỷ lệ đạt theo bộ lọc hiện tại.
+Nhịp · Tỷ lệ đạt =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([Tỷ lệ đạt],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")
+
+// LopHocPhan · Tháng nào người học giảm hoạt động?
+Nhận xét 1 1 =
+IF(ISBLANK([Người tham gia]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Người tham gia],"#,0","vi-VN") & " SV có hoạt động · đối chiếu lịch học trước khi liên hệ.")
+
+// LopHocPhan · Bao nhiêu sinh viên đi tiếp ở mỗi bước?
+Nhận xét 1 2 =
+IF(ISBLANK([Sinh viên ghi danh]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Sinh viên ghi danh],"#,0","vi-VN") & " SV bắt đầu · kiểm tra nhóm thiếu bài đã đến hạn.")
+
+// LopHocPhan · Học kỳ nào cần cải thiện việc nộp bài?
+Nhận xét 1 3 =
+IF(ISBLANK([Lớp sống]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Lớp sống],"#,0","vi-VN") & " lớp có hoạt động trong 30 ngày · rà lại lớp vắng.")
+
+// LopHocPhan · Hạng 1 4 theo bộ lọc hiện tại.
+Hạng 1 4 =
+VAR hang=RANKX(ALLSELECTED('LopHocPhan'[Lop]),[Ưu tiên],,DESC,Dense) RETURN IF(NOT ISBLANK([Ưu tiên]) && hang<=10,1,0)
+
+// LopHocPhan · Có việc theo bộ lọc hiện tại.
+Có việc =
+IF([Ưu tiên]>0,1,0)
+
+// LopHocPhan · Lớp nào cần xử lý trước?
+Nhận xét 1 4 =
+IF(ISBLANK([Chờ trên 14 ngày]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Chờ trên 14 ngày],"#,0","vi-VN") & " bài quá 14 ngày · khoa kiểm tra sổ điểm.")
+
+// LopHocPhan · Số · Tỷ lệ lớp trống theo bộ lọc hiện tại.
+Số · Tỷ lệ lớp trống =
+IF(ISBLANK([Tỷ lệ lớp trống]),"—",FORMAT([Tỷ lệ lớp trống],"0.0%","vi-VN"))
+
+// LopHocPhan · Đổi · Tỷ lệ lớp trống theo bộ lọc hiện tại.
+Đổi · Tỷ lệ lớp trống =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Tỷ lệ lớp trống],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Tỷ lệ lớp trống],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Tỷ lệ lớp trống]),"Chưa có dữ liệu",IF([Tỷ lệ lớp trống]<=0.1,"✓  ",IF([Tỷ lệ lớp trống]>0.2,"×  ","!  ")) & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"0.0%","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Tỷ lệ lớp trống theo bộ lọc hiện tại.
+Màu · Tỷ lệ lớp trống =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Tỷ lệ lớp trống],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Tỷ lệ lớp trống],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF([Tỷ lệ lớp trống]<=0.1,"#136A47",IF([Tỷ lệ lớp trống]>0.2,"#AE332A","#9A5D02"))
+
+// LopHocPhan · Số · Hoạt động mỗi lớp theo bộ lọc hiện tại.
+Số · Hoạt động mỗi lớp =
+IF(ISBLANK([Hoạt động mỗi lớp]),"—",FORMAT([Hoạt động mỗi lớp],"0.0","vi-VN"))
+
+// LopHocPhan · Đổi · Hoạt động mỗi lớp theo bộ lọc hiện tại.
+Đổi · Hoạt động mỗi lớp =
+VAR d0=BLANK() RETURN IF(ISBLANK([Hoạt động mỗi lớp]),"Chưa có dữ liệu",IF([Hoạt động mỗi lớp]>=[Chọn HoatDong],"✓  ",IF([Hoạt động mỗi lớp]<3,"×  ","!  ")) & "Cấu hình hiện tại")
+
+// LopHocPhan · Màu · Hoạt động mỗi lớp theo bộ lọc hiện tại.
+Màu · Hoạt động mỗi lớp =
+VAR d0=BLANK() RETURN IF([Hoạt động mỗi lớp]>=[Chọn HoatDong],"#136A47",IF([Hoạt động mỗi lớp]<3,"#AE332A","#9A5D02"))
+
+// LopHocPhan · Số · Chuẩn thiết kế theo bộ lọc hiện tại.
+Số · Chuẩn thiết kế =
+IF(ISBLANK([Chuẩn thiết kế]),"—",FORMAT([Chuẩn thiết kế],"0.0%","vi-VN"))
+
+// LopHocPhan · Đổi · Chuẩn thiết kế theo bộ lọc hiện tại.
+Đổi · Chuẩn thiết kế =
+VAR d0=BLANK() RETURN IF(ISBLANK([Chuẩn thiết kế]),"Chưa có dữ liệu",IF([Chuẩn thiết kế]>=[Chọn Tot]/100,"✓  ",IF([Chuẩn thiết kế]<0.6,"×  ","!  ")) & "Cấu hình hiện tại")
+
+// LopHocPhan · Màu · Chuẩn thiết kế theo bộ lọc hiện tại.
+Màu · Chuẩn thiết kế =
+VAR d0=BLANK() RETURN IF([Chuẩn thiết kế]>=[Chọn Tot]/100,"#136A47",IF([Chuẩn thiết kế]<0.6,"#AE332A","#9A5D02"))
+
+// LopHocPhan · Lớp có nhiều hoạt động được dùng thế nào?
+Nhận xét 2 1 =
+IF(ISBLANK([Lớp nhiều ít dùng]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Lớp nhiều ít dùng],"#,0","vi-VN") & " lớp đủ hoạt động nhưng dưới một lượt mỗi SV.")
+
+// LopHocPhan · Học kỳ nào ít đa dạng hoạt động?
+Nhận xét 2 2 =
+IF(ISBLANK([Hoạt động LMS]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Hoạt động LMS],"#,0","vi-VN") & " hoạt động · tập huấn thêm hình thức ít được dùng.")
+
+// LopHocPhan · Lớp nào chưa đạt bốn tiêu chí?
+Nhận xét 2 3 =
+IF(ISBLANK([Chuẩn thiết kế]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Chuẩn thiết kế],"0.0%","vi-VN") & " số lớp đạt chuẩn · ưu tiên rà các dấu ×.")
+
+// LopHocPhan · Tiêu chí nào yếu nhất?
+Nhận xét 2 4 =
+IF(ISBLANK([Chọn Tot]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Chọn Tot],"#,0","vi-VN") & " % là mức mục tiêu tập huấn.")
+
+// LopHocPhan · Số · Sinh viên ghi danh theo bộ lọc hiện tại.
+Số · Sinh viên ghi danh =
+IF(ISBLANK([Sinh viên ghi danh]),"—",FORMAT([Sinh viên ghi danh],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Sinh viên ghi danh theo bộ lọc hiện tại.
+Đổi · Sinh viên ghi danh =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Sinh viên ghi danh],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Sinh viên ghi danh],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Sinh viên ghi danh]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Sinh viên ghi danh theo bộ lọc hiện tại.
+Màu · Sinh viên ghi danh =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Sinh viên ghi danh],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Sinh viên ghi danh],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0>0,"#136A47","#AE332A"))
+
+// LopHocPhan · Nhịp · Sinh viên ghi danh theo bộ lọc hiện tại.
+Nhịp · Sinh viên ghi danh =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([Sinh viên ghi danh],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")
+
+// LopHocPhan · Số · Giảng viên theo bộ lọc hiện tại.
+Số · Giảng viên =
+IF(ISBLANK([Giảng viên]),"—",FORMAT([Giảng viên],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Giảng viên theo bộ lọc hiện tại.
+Đổi · Giảng viên =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Giảng viên],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Giảng viên],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Giảng viên]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Giảng viên theo bộ lọc hiện tại.
+Màu · Giảng viên =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Giảng viên],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Giảng viên],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0>0,"#136A47","#AE332A"))
+
+// LopHocPhan · Nhịp · Giảng viên theo bộ lọc hiện tại.
+Nhịp · Giảng viên =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([Giảng viên],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")
+
+// LopHocPhan · Số · Lượt ghi danh sinh viên theo bộ lọc hiện tại.
+Số · Lượt ghi danh sinh viên =
+IF(ISBLANK([Lượt ghi danh sinh viên]),"—",FORMAT([Lượt ghi danh sinh viên],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Lượt ghi danh sinh viên theo bộ lọc hiện tại.
+Đổi · Lượt ghi danh sinh viên =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Lượt ghi danh sinh viên],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Lượt ghi danh sinh viên],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Lượt ghi danh sinh viên]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Lượt ghi danh sinh viên theo bộ lọc hiện tại.
+Màu · Lượt ghi danh sinh viên =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Lượt ghi danh sinh viên],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Lượt ghi danh sinh viên],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0>0,"#136A47","#AE332A"))
+
+// LopHocPhan · Nhịp · Lượt ghi danh sinh viên theo bộ lọc hiện tại.
+Nhịp · Lượt ghi danh sinh viên =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([Lượt ghi danh sinh viên],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")
+
+// LopHocPhan · Số · SV mỗi GV theo bộ lọc hiện tại.
+Số · SV mỗi GV =
+IF(ISBLANK([SV mỗi GV]),"—",FORMAT([SV mỗi GV],"0.0","vi-VN"))
+
+// LopHocPhan · Đổi · SV mỗi GV theo bộ lọc hiện tại.
+Đổi · SV mỗi GV =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([SV mỗi GV],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([SV mỗi GV],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([SV mỗi GV]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0.0","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · SV mỗi GV theo bộ lọc hiện tại.
+Màu · SV mỗi GV =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([SV mỗi GV],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([SV mỗi GV],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0>0,"#136A47","#AE332A"))
+
+// LopHocPhan · Nhịp · SV mỗi GV theo bộ lọc hiện tại.
+Nhịp · SV mỗi GV =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([SV mỗi GV],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")
+
+// LopHocPhan · Số · Chưa ghi danh theo bộ lọc hiện tại.
+Số · Chưa ghi danh =
+IF(ISBLANK([Chưa ghi danh]),"—",FORMAT([Chưa ghi danh],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Chưa ghi danh theo bộ lọc hiện tại.
+Đổi · Chưa ghi danh =
+VAR d0=BLANK() RETURN IF(ISBLANK([Chưa ghi danh]),"Chưa có dữ liệu","" & "Toàn nguồn")
+
+// LopHocPhan · Màu · Chưa ghi danh theo bộ lọc hiện tại.
+Màu · Chưa ghi danh =
+VAR d0=BLANK() RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0<0,"#136A47","#AE332A"))
+
+// LopHocPhan · Số · Ghi danh muộn theo bộ lọc hiện tại.
+Số · Ghi danh muộn =
+IF(ISBLANK([Ghi danh muộn]),"—",FORMAT([Ghi danh muộn],"0.0%","vi-VN"))
+
+// LopHocPhan · Đổi · Ghi danh muộn theo bộ lọc hiện tại.
+Đổi · Ghi danh muộn =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Ghi danh muộn],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Ghi danh muộn],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Ghi danh muộn]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"0.0%","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Ghi danh muộn theo bộ lọc hiện tại.
+Màu · Ghi danh muộn =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Ghi danh muộn],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Ghi danh muộn],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0<0,"#136A47","#AE332A"))
+
+// LopHocPhan · Nhịp · Ghi danh muộn theo bộ lọc hiện tại.
+Nhịp · Ghi danh muộn =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([Ghi danh muộn],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")
+
+// LopHocPhan · Tháng nào ghi danh tăng mạnh?
+Nhận xét 3 1 =
+IF(ISBLANK([Ghi danh muộn]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Ghi danh muộn],"0.0%","vi-VN") & " ghi danh sau 14 ngày · rà quy trình mở lớp.")
+
+// LopHocPhan · Học kỳ nào có nhiều cách ghi danh?
+Nhận xét 3 2 =
+IF(ISBLANK([Lượt ghi danh sinh viên]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Lượt ghi danh sinh viên],"#,0","vi-VN") & " lượt · kiểm tra các lớp dùng nhiều phương thức.")
+
+// LopHocPhan · Sĩ số phân bố thế nào?
+Nhận xét 3 3 =
+IF(ISBLANK([Lớp đông]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Lớp đông],"#,0","vi-VN") & " lớp đông · cân nhắc tách nhóm.")
+
+// LopHocPhan · Hạng 3 4 theo bộ lọc hiện tại.
+Hạng 3 4 =
+VAR hang=RANKX(ALLSELECTED('LopHocPhan'[Lop]),[SV mỗi GV],,DESC,Dense) RETURN IF(NOT ISBLANK([SV mỗi GV]) && hang<=15,1,0)
+
+// LopHocPhan · Lớp nào thiếu hỗ trợ?
+Nhận xét 3 4 =
+IF(ISBLANK([SV mỗi GV]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([SV mỗi GV],"0.0","vi-VN") & " SV/GV trong phạm vi.")
+
+// LopHocPhan · Có sau hạn theo bộ lọc hiện tại.
+Có sau hạn =
+IF([Sau hết hạn]>0,1,0)
+
+// LopHocPhan · Lớp nào hoạt động sau hạn?
+Nhận xét 3 5 =
+IF(ISBLANK([Sau hết hạn]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Sau hết hạn],"#,0","vi-VN") & " lượt sau hạn · rà quyền truy cập.")
+
+// LopHocPhan · Số · Bình quân ngày theo bộ lọc hiện tại.
+Số · Bình quân ngày =
+IF(ISBLANK([Bình quân ngày]),"—",FORMAT([Bình quân ngày],"0.0","vi-VN"))
+
+// LopHocPhan · Đổi · Bình quân ngày theo bộ lọc hiện tại.
+Đổi · Bình quân ngày =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Bình quân ngày],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Bình quân ngày],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Bình quân ngày]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0.0","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Bình quân ngày theo bộ lọc hiện tại.
+Màu · Bình quân ngày =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Bình quân ngày],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Bình quân ngày],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0>0,"#136A47","#AE332A"))
+
+// LopHocPhan · Nhịp · Bình quân ngày theo bộ lọc hiện tại.
+Nhịp · Bình quân ngày =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([Bình quân ngày],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")
+
+// LopHocPhan · Số · Giờ đỉnh theo bộ lọc hiện tại.
+Số · Giờ đỉnh =
+IF(ISBLANK([Giờ đỉnh]),"—",FORMAT([Giờ đỉnh],"00"" giờ""","vi-VN"))
+
+// LopHocPhan · Đổi · Giờ đỉnh theo bộ lọc hiện tại.
+Đổi · Giờ đỉnh =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Giờ đỉnh],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Giờ đỉnh],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Giờ đỉnh]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Giờ đỉnh theo bộ lọc hiện tại.
+Màu · Giờ đỉnh =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Giờ đỉnh],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Giờ đỉnh],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0>0,"#136A47","#AE332A"))
+
+// LopHocPhan · Số · Đỉnh ngày theo bộ lọc hiện tại.
+Số · Đỉnh ngày =
+IF(ISBLANK([Đỉnh ngày]),"—",FORMAT([Đỉnh ngày],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Đỉnh ngày theo bộ lọc hiện tại.
+Đổi · Đỉnh ngày =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Đỉnh ngày],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Đỉnh ngày],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Đỉnh ngày]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Đỉnh ngày theo bộ lọc hiện tại.
+Màu · Đỉnh ngày =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Đỉnh ngày],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Đỉnh ngày],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0>0,"#136A47","#AE332A"))
+
+// LopHocPhan · Số · Giờ cuối theo bộ lọc hiện tại.
+Số · Giờ cuối =
+IF(ISBLANK([Giờ cuối]),"—",FORMAT([Giờ cuối],"0.0%","vi-VN"))
+
+// LopHocPhan · Đổi · Giờ cuối theo bộ lọc hiện tại.
+Đổi · Giờ cuối =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Giờ cuối],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Giờ cuối],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Giờ cuối]),"Chưa có dữ liệu",IF([Giờ cuối]<=[Chọn Cuoi]/100,"✓  ",IF([Giờ cuối]>0.3,"×  ","!  ")) & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"0.0%","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Giờ cuối theo bộ lọc hiện tại.
+Màu · Giờ cuối =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Giờ cuối],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Giờ cuối],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF([Giờ cuối]<=[Chọn Cuoi]/100,"#136A47",IF([Giờ cuối]>0.3,"#AE332A","#9A5D02"))
+
+// LopHocPhan · Nhịp · Giờ cuối theo bộ lọc hiện tại.
+Nhịp · Giờ cuối =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([Giờ cuối],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")
+
+// LopHocPhan · Số · Đỉnh đồng thời theo bộ lọc hiện tại.
+Số · Đỉnh đồng thời =
+IF(ISBLANK([Đỉnh đồng thời]),"—",FORMAT([Đỉnh đồng thời],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Đỉnh đồng thời theo bộ lọc hiện tại.
+Đổi · Đỉnh đồng thời =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Đỉnh đồng thời],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Đỉnh đồng thời],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Đỉnh đồng thời]),"Chưa có dữ liệu",IF([Đỉnh đồng thời]<=[Chọn Tai]*0.8,"✓  ",IF([Đỉnh đồng thời]>[Chọn Tai],"×  ","!  ")) & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Đỉnh đồng thời theo bộ lọc hiện tại.
+Màu · Đỉnh đồng thời =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Đỉnh đồng thời],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Đỉnh đồng thời],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF([Đỉnh đồng thời]<=[Chọn Tai]*0.8,"#136A47",IF([Đỉnh đồng thời]>[Chọn Tai],"#AE332A","#9A5D02"))
+
+// LopHocPhan · Khung giờ nào ít hoạt động nhất?
+Nhận xét 4 1 =
+IF(ISBLANK([Giờ đỉnh]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Giờ đỉnh],"00"" giờ""","vi-VN") & " là giờ đông nhất · tránh bảo trì vào giờ này.")
+
+// LopHocPhan · Sinh viên nộp sát hạn không?
+Nhận xét 4 2 =
+IF(ISBLANK([Giờ cuối]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Giờ cuối],"0.0%","vi-VN") & " nộp trong giờ cuối · cân nhắc giãn hạn.")
+
+// LopHocPhan · Nhịp sử dụng thay đổi ra sao?
+Nhận xét 4 3 =
+IF(ISBLANK([Số sự kiện]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Số sự kiện],"#,0","vi-VN") & " lượt học · cần thêm log máy chủ để đánh giá tải.")
+
+// LopHocPhan · Ngày nào dồn nhiều hạn nộp?
+Nhận xét 4 4 =
+IF(ISBLANK([Ngày dồn hạn]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Ngày dồn hạn],"#,0","vi-VN") & " ngày vượt ngưỡng · phối hợp đổi lịch.")
+
+// LopHocPhan · Số · Tỷ lệ nộp lại theo bộ lọc hiện tại.
+Số · Tỷ lệ nộp lại =
+IF(ISBLANK([Tỷ lệ nộp lại]),"—",FORMAT([Tỷ lệ nộp lại],"0.0%","vi-VN"))
+
+// LopHocPhan · Đổi · Tỷ lệ nộp lại theo bộ lọc hiện tại.
+Đổi · Tỷ lệ nộp lại =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Tỷ lệ nộp lại],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Tỷ lệ nộp lại],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Tỷ lệ nộp lại]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"0.0%","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Tỷ lệ nộp lại theo bộ lọc hiện tại.
+Màu · Tỷ lệ nộp lại =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Tỷ lệ nộp lại],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Tỷ lệ nộp lại],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0>0,"#136A47","#AE332A"))
+
+// LopHocPhan · Nhịp · Tỷ lệ nộp lại theo bộ lọc hiện tại.
+Nhịp · Tỷ lệ nộp lại =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([Tỷ lệ nộp lại],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")
+
+// LopHocPhan · Số · Chờ chấm theo bộ lọc hiện tại.
+Số · Chờ chấm =
+IF(ISBLANK([Chờ chấm]),"—",FORMAT([Chờ chấm],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Chờ chấm theo bộ lọc hiện tại.
+Đổi · Chờ chấm =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Chờ chấm],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Chờ chấm],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Chờ chấm]),"Chưa có dữ liệu",IF([Chờ chấm]<=0,"✓  ",IF([Chờ chấm]>10,"×  ","!  ")) & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Chờ chấm theo bộ lọc hiện tại.
+Màu · Chờ chấm =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Chờ chấm],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Chờ chấm],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF([Chờ chấm]<=0,"#136A47",IF([Chờ chấm]>10,"#AE332A","#9A5D02"))
+
+// LopHocPhan · Nhịp · Chờ chấm theo bộ lọc hiện tại.
+Nhịp · Chờ chấm =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([Chờ chấm],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")
+
+// LopHocPhan · Số · Trung vị ngày chấm theo bộ lọc hiện tại.
+Số · Trung vị ngày chấm =
+IF(ISBLANK([Trung vị ngày chấm]),"—",FORMAT([Trung vị ngày chấm],"0.0","vi-VN"))
+
+// LopHocPhan · Đổi · Trung vị ngày chấm theo bộ lọc hiện tại.
+Đổi · Trung vị ngày chấm =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Trung vị ngày chấm],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Trung vị ngày chấm],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Trung vị ngày chấm]),"Chưa có dữ liệu",IF([Trung vị ngày chấm]<=[Chọn ChamNgay],"✓  ",IF([Trung vị ngày chấm]>14,"×  ","!  ")) & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0.0","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Trung vị ngày chấm theo bộ lọc hiện tại.
+Màu · Trung vị ngày chấm =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Trung vị ngày chấm],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Trung vị ngày chấm],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF([Trung vị ngày chấm]<=[Chọn ChamNgay],"#136A47",IF([Trung vị ngày chấm]>14,"#AE332A","#9A5D02"))
+
+// LopHocPhan · Nhịp · Trung vị ngày chấm theo bộ lọc hiện tại.
+Nhịp · Trung vị ngày chấm =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([Trung vị ngày chấm],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")
+
+// LopHocPhan · Số · Lớp chấm kịp theo bộ lọc hiện tại.
+Số · Lớp chấm kịp =
+IF(ISBLANK([Lớp chấm kịp]),"—",FORMAT([Lớp chấm kịp],"0.0%","vi-VN"))
+
+// LopHocPhan · Đổi · Lớp chấm kịp theo bộ lọc hiện tại.
+Đổi · Lớp chấm kịp =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Lớp chấm kịp],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Lớp chấm kịp],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Lớp chấm kịp]),"Chưa có dữ liệu",IF([Lớp chấm kịp]>=.8,"✓  ",IF([Lớp chấm kịp]<0.6,"×  ","!  ")) & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"0.0%","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Lớp chấm kịp theo bộ lọc hiện tại.
+Màu · Lớp chấm kịp =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Lớp chấm kịp],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Lớp chấm kịp],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF([Lớp chấm kịp]>=.8,"#136A47",IF([Lớp chấm kịp]<0.6,"#AE332A","#9A5D02"))
+
+// LopHocPhan · Học kỳ nào bỏ nộp nhiều nhất?
+Nhận xét 5 1 =
+IF(ISBLANK([Lượt kỳ vọng]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Lượt kỳ vọng],"#,0","vi-VN") & " lượt cần nộp · kiểm tra lớp có nhiều bài thiếu.")
+
+// LopHocPhan · Bài thường được chấm sau bao lâu?
+Nhận xét 5 2 =
+IF(ISBLANK([Chấm kịp]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Chấm kịp],"0.0%","vi-VN") & " được chấm trong thời hạn đã chọn.")
+
+// LopHocPhan · Có tồn theo bộ lọc hiện tại.
+Có tồn =
+IF([Chờ chấm]>0,1,0)
+
+// LopHocPhan · Bài nào đang chờ điểm lâu nhất?
+Nhận xét 5 3 =
+IF(ISBLANK([Chờ trên 14 ngày]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Chờ trên 14 ngày],"#,0","vi-VN") & " bài tồn trên 14 ngày · kiểm tra điểm bị ẩn.")
+
+// LopHocPhan · Nộp nhóm và cá nhân khác nhau thế nào?
+Nhận xét 5 4 =
+IF(ISBLANK([Tỷ lệ trễ]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Tỷ lệ trễ],"0.0%","vi-VN") & " nộp trễ · kiểm tra hạn gốc trước khi nhắc lớp.")
+
+// LopHocPhan · Số · Số lượt Quiz theo bộ lọc hiện tại.
+Số · Số lượt Quiz =
+IF(ISBLANK([Số lượt Quiz]),"—",FORMAT([Số lượt Quiz],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Số lượt Quiz theo bộ lọc hiện tại.
+Đổi · Số lượt Quiz =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Số lượt Quiz],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Số lượt Quiz],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Số lượt Quiz]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Số lượt Quiz theo bộ lọc hiện tại.
+Màu · Số lượt Quiz =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Số lượt Quiz],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Số lượt Quiz],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0>0,"#136A47","#AE332A"))
+
+// LopHocPhan · Nhịp · Số lượt Quiz theo bộ lọc hiện tại.
+Nhịp · Số lượt Quiz =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([Số lượt Quiz],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")
+
+// LopHocPhan · Số · Phút làm theo bộ lọc hiện tại.
+Số · Phút làm =
+IF(ISBLANK([Phút làm]),"—",FORMAT([Phút làm],"0.0","vi-VN"))
+
+// LopHocPhan · Đổi · Phút làm theo bộ lọc hiện tại.
+Đổi · Phút làm =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Phút làm],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Phút làm],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Phút làm]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0.0","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Phút làm theo bộ lọc hiện tại.
+Màu · Phút làm =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Phút làm],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Phút làm],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0>0,"#136A47","#AE332A"))
+
+// LopHocPhan · Nhịp · Phút làm theo bộ lọc hiện tại.
+Nhịp · Phút làm =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([Phút làm],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")
+
+// LopHocPhan · Số · Điểm thô Quiz theo bộ lọc hiện tại.
+Số · Điểm thô Quiz =
+IF(ISBLANK([Điểm thô Quiz]),"—",FORMAT([Điểm thô Quiz],"0.0","vi-VN"))
+
+// LopHocPhan · Đổi · Điểm thô Quiz theo bộ lọc hiện tại.
+Đổi · Điểm thô Quiz =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Điểm thô Quiz],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Điểm thô Quiz],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Điểm thô Quiz]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0.0","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Điểm thô Quiz theo bộ lọc hiện tại.
+Màu · Điểm thô Quiz =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Điểm thô Quiz],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Điểm thô Quiz],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0>0,"#136A47","#AE332A"))
+
+// LopHocPhan · Nhịp · Điểm thô Quiz theo bộ lọc hiện tại.
+Nhịp · Điểm thô Quiz =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([Điểm thô Quiz],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")
+
+// LopHocPhan · Hạng 6 1 theo bộ lọc hiện tại.
+Hạng 6 1 =
+VAR hang=RANKX(ALLSELECTED('HoatDong'[TenMuc]),[Tỷ lệ dở],,DESC,Dense) RETURN IF(NOT ISBLANK([Tỷ lệ dở]) && hang<=15,1,0)
+
+// LopHocPhan · Quiz nào có nhiều lượt chưa xong?
+Nhận xét 6 1 =
+IF(ISBLANK([Quiz dở cao]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Quiz dở cao],"#,0","vi-VN") & " Quiz trên 25% chưa xong · kiểm tra cài đặt.")
+
+// LopHocPhan · Sinh viên mất bao lâu để hoàn thành?
+Nhận xét 6 2 =
+IF(ISBLANK([Phút làm]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Phút làm],"0.0","vi-VN") & " phút trung vị · rà nhóm quá ngắn hoặc quá dài.")
+
+// LopHocPhan · Hạng 6 3 theo bộ lọc hiện tại.
+Hạng 6 3 =
+VAR hang=RANKX(ALLSELECTED('HoatDong'[TenMuc]),[Số lượt Quiz],,DESC,Dense) RETURN IF(NOT ISBLANK([Số lượt Quiz]) && hang<=10,1,0)
+
+// LopHocPhan · Điểm có phân hóa không?
+Nhận xét 6 3 =
+IF(ISBLANK([Điểm thô Quiz]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Điểm thô Quiz],"0.0","vi-VN") & " điểm thô · so sánh trong từng đề.")
+
+// LopHocPhan · Giờ nào đông người thi nhất?
+Nhận xét 6 4 =
+IF(ISBLANK([Ngày đỉnh thi]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Ngày đỉnh thi],"dd/MM/yyyy","vi-VN") & " · so với công suất giả định.")
+
+// LopHocPhan · Làm lại có thay đổi điểm?
+Nhận xét 6 5 =
+IF(ISBLANK([Lượt Quiz kết thúc]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Lượt Quiz kết thúc],"#,0","vi-VN") & " lượt đã kết thúc.")
+
+// LopHocPhan · Số · Điểm tổng trung bình theo bộ lọc hiện tại.
+Số · Điểm tổng trung bình =
+IF(ISBLANK([Điểm tổng trung bình]),"—",FORMAT([Điểm tổng trung bình],"0.00","vi-VN"))
+
+// LopHocPhan · Đổi · Điểm tổng trung bình theo bộ lọc hiện tại.
+Đổi · Điểm tổng trung bình =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Điểm tổng trung bình],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Điểm tổng trung bình],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Điểm tổng trung bình]),"Chưa có dữ liệu",IF([Điểm tổng trung bình]>=[Chọn Dat],"✓  ",IF([Điểm tổng trung bình]<4,"×  ","!  ")) & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0.0","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Điểm tổng trung bình theo bộ lọc hiện tại.
+Màu · Điểm tổng trung bình =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Điểm tổng trung bình],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Điểm tổng trung bình],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF([Điểm tổng trung bình]>=[Chọn Dat],"#136A47",IF([Điểm tổng trung bình]<4,"#AE332A","#9A5D02"))
+
+// LopHocPhan · Nhịp · Điểm tổng trung bình theo bộ lọc hiện tại.
+Nhịp · Điểm tổng trung bình =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([Điểm tổng trung bình],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")
+
+// LopHocPhan · Số · Lớp có điểm theo bộ lọc hiện tại.
+Số · Lớp có điểm =
+IF(ISBLANK([Lớp có điểm]),"—",FORMAT([Lớp có điểm],"0.0%","vi-VN"))
+
+// LopHocPhan · Đổi · Lớp có điểm theo bộ lọc hiện tại.
+Đổi · Lớp có điểm =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Lớp có điểm],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Lớp có điểm],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Lớp có điểm]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"0.0%","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Lớp có điểm theo bộ lọc hiện tại.
+Màu · Lớp có điểm =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Lớp có điểm],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Lớp có điểm],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0>0,"#136A47","#AE332A"))
+
+// LopHocPhan · Số · Tỷ lệ điểm khuất theo bộ lọc hiện tại.
+Số · Tỷ lệ điểm khuất =
+IF(ISBLANK([Tỷ lệ điểm khuất]),"—",FORMAT([Tỷ lệ điểm khuất],"0.0%","vi-VN"))
+
+// LopHocPhan · Đổi · Tỷ lệ điểm khuất theo bộ lọc hiện tại.
+Đổi · Tỷ lệ điểm khuất =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Tỷ lệ điểm khuất],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Tỷ lệ điểm khuất],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Tỷ lệ điểm khuất]),"Chưa có dữ liệu",IF([Tỷ lệ điểm khuất]<=.05,"✓  ",IF([Tỷ lệ điểm khuất]>0.15,"×  ","!  ")) & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"0.0%","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Tỷ lệ điểm khuất theo bộ lọc hiện tại.
+Màu · Tỷ lệ điểm khuất =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Tỷ lệ điểm khuất],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Tỷ lệ điểm khuất],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF([Tỷ lệ điểm khuất]<=.05,"#136A47",IF([Tỷ lệ điểm khuất]>0.15,"#AE332A","#9A5D02"))
+
+// LopHocPhan · Nhịp · Tỷ lệ điểm khuất theo bộ lọc hiện tại.
+Nhịp · Tỷ lệ điểm khuất =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([Tỷ lệ điểm khuất],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")
+
+// LopHocPhan · Số · Lớp cực trị theo bộ lọc hiện tại.
+Số · Lớp cực trị =
+IF(ISBLANK([Lớp cực trị]),"—",FORMAT([Lớp cực trị],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Lớp cực trị theo bộ lọc hiện tại.
+Đổi · Lớp cực trị =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Lớp cực trị],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Lớp cực trị],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Lớp cực trị]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Lớp cực trị theo bộ lọc hiện tại.
+Màu · Lớp cực trị =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Lớp cực trị],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Lớp cực trị],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0<0,"#136A47","#AE332A"))
+
+// LopHocPhan · Điểm tập trung ở khoảng nào?
+Nhận xét 7 1 =
+IF(ISBLANK([Chọn Dat]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Chọn Dat],"#,0","vi-VN") & " điểm là ngưỡng đạt mô phỏng chung.")
+
+// LopHocPhan · Có điểm lớp theo bộ lọc hiện tại.
+Có điểm lớp =
+IF([Điểm tổng có giá trị]>=10,1,0)
+
+// LopHocPhan · Lớp nào có tỷ lệ đạt bất thường?
+Nhận xét 7 2 =
+IF(ISBLANK([Lớp cực trị]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Lớp cực trị],"#,0","vi-VN") & " lớp cực trị · đối chiếu cách chấm.")
+
+// LopHocPhan · Các lớp có chấm đồng đều?
+Nhận xét 7 3 =
+IF(ISBLANK([Điểm tổng trung bình]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Điểm tổng trung bình],"0.00","vi-VN") & " điểm trung bình trên thang 10.")
+
+// LopHocPhan · Sổ điểm nào cần rà soát?
+Nhận xét 7 4 =
+IF(ISBLANK([Cần cập nhật]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Cần cập nhật],"#,0","vi-VN") & " mục điểm cần cập nhật.")
+
+// LopHocPhan · Tín hiệu nào đi cùng điểm tổng?
+Nhận xét 7 5 =
+IF(ISBLANK([SV được xét]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([SV được xét],"#,0","vi-VN") & " SV · tương quan chưa chỉ ra nguyên nhân.")
+
+// LopHocPhan · Số · Nguy cơ cao theo bộ lọc hiện tại.
+Số · Nguy cơ cao =
+IF(ISBLANK([Nguy cơ cao]),"—",FORMAT([Nguy cơ cao],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Nguy cơ cao theo bộ lọc hiện tại.
+Đổi · Nguy cơ cao =
+VAR a0=CALCULATE([Nguy cơ cao],'TheoDoi'[TuanLui]=0) VAR b0=CALCULATE([Nguy cơ cao],'TheoDoi'[TuanLui]=1) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Nguy cơ cao]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0","vi-VN") & " · 7 ngày"))
+
+// LopHocPhan · Màu · Nguy cơ cao theo bộ lọc hiện tại.
+Màu · Nguy cơ cao =
+VAR a0=CALCULATE([Nguy cơ cao],'TheoDoi'[TuanLui]=0) VAR b0=CALCULATE([Nguy cơ cao],'TheoDoi'[TuanLui]=1) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0<0,"#136A47","#AE332A"))
+
+// LopHocPhan · Số · Theo dõi thêm theo bộ lọc hiện tại.
+Số · Theo dõi thêm =
+IF(ISBLANK([Theo dõi thêm]),"—",FORMAT([Theo dõi thêm],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Theo dõi thêm theo bộ lọc hiện tại.
+Đổi · Theo dõi thêm =
+VAR a0=CALCULATE([Theo dõi thêm],'TheoDoi'[TuanLui]=0) VAR b0=CALCULATE([Theo dõi thêm],'TheoDoi'[TuanLui]=1) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Theo dõi thêm]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0","vi-VN") & " · 7 ngày"))
+
+// LopHocPhan · Màu · Theo dõi thêm theo bộ lọc hiện tại.
+Màu · Theo dõi thêm =
+VAR a0=CALCULATE([Theo dõi thêm],'TheoDoi'[TuanLui]=0) VAR b0=CALCULATE([Theo dõi thêm],'TheoDoi'[TuanLui]=1) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0>0,"#136A47","#AE332A"))
+
+// LopHocPhan · Số · Tỷ lệ nguy cơ theo bộ lọc hiện tại.
+Số · Tỷ lệ nguy cơ =
+IF(ISBLANK([Tỷ lệ nguy cơ]),"—",FORMAT([Tỷ lệ nguy cơ],"0.0%","vi-VN"))
+
+// LopHocPhan · Đổi · Tỷ lệ nguy cơ theo bộ lọc hiện tại.
+Đổi · Tỷ lệ nguy cơ =
+VAR a0=CALCULATE([Tỷ lệ nguy cơ],'TheoDoi'[TuanLui]=0) VAR b0=CALCULATE([Tỷ lệ nguy cơ],'TheoDoi'[TuanLui]=1) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Tỷ lệ nguy cơ]),"Chưa có dữ liệu",IF([Tỷ lệ nguy cơ]<=0.10,"✓  ",IF([Tỷ lệ nguy cơ]>0.25,"×  ","!  ")) & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"0.0%","vi-VN") & " · 7 ngày"))
+
+// LopHocPhan · Màu · Tỷ lệ nguy cơ theo bộ lọc hiện tại.
+Màu · Tỷ lệ nguy cơ =
+VAR a0=CALCULATE([Tỷ lệ nguy cơ],'TheoDoi'[TuanLui]=0) VAR b0=CALCULATE([Tỷ lệ nguy cơ],'TheoDoi'[TuanLui]=1) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF([Tỷ lệ nguy cơ]<=0.10,"#136A47",IF([Tỷ lệ nguy cơ]>0.25,"#AE332A","#9A5D02"))
+
+// LopHocPhan · Số · Mới vào nhóm đỏ theo bộ lọc hiện tại.
+Số · Mới vào nhóm đỏ =
+IF(ISBLANK([Mới vào nhóm đỏ]),"—",FORMAT([Mới vào nhóm đỏ],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Mới vào nhóm đỏ theo bộ lọc hiện tại.
+Đổi · Mới vào nhóm đỏ =
+VAR a0=CALCULATE([Mới vào nhóm đỏ],'TheoDoi'[TuanLui]=0) VAR b0=CALCULATE([Mới vào nhóm đỏ],'TheoDoi'[TuanLui]=1) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Mới vào nhóm đỏ]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0","vi-VN") & " · 7 ngày"))
+
+// LopHocPhan · Màu · Mới vào nhóm đỏ theo bộ lọc hiện tại.
+Màu · Mới vào nhóm đỏ =
+VAR a0=CALCULATE([Mới vào nhóm đỏ],'TheoDoi'[TuanLui]=0) VAR b0=CALCULATE([Mới vào nhóm đỏ],'TheoDoi'[TuanLui]=1) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0<0,"#136A47","#AE332A"))
+
+// LopHocPhan · Số · Đứt hoạt động theo bộ lọc hiện tại.
+Số · Đứt hoạt động =
+IF(ISBLANK([Đứt hoạt động]),"—",FORMAT([Đứt hoạt động],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Đứt hoạt động theo bộ lọc hiện tại.
+Đổi · Đứt hoạt động =
+VAR a0=CALCULATE([Đứt hoạt động],'TheoDoi'[TuanLui]=0) VAR b0=CALCULATE([Đứt hoạt động],'TheoDoi'[TuanLui]=1) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Đứt hoạt động]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0","vi-VN") & " · 7 ngày"))
+
+// LopHocPhan · Màu · Đứt hoạt động theo bộ lọc hiện tại.
+Màu · Đứt hoạt động =
+VAR a0=CALCULATE([Đứt hoạt động],'TheoDoi'[TuanLui]=0) VAR b0=CALCULATE([Đứt hoạt động],'TheoDoi'[TuanLui]=1) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0<0,"#136A47","#AE332A"))
+
+// LopHocPhan · Hiện 8 theo bộ lọc hiện tại.
+Hiện 8 =
+IF(NOT ISBLANK([Điểm cảnh báo]),1,0)
+
+// LopHocPhan · Ai cần được liên hệ trước?
+Nhận xét 8 1 =
+IF(ISBLANK([Nguy cơ cao]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Nguy cơ cao],"#,0","vi-VN") & " SV nguy cơ cao · đối chiếu lịch kết thúc lớp trước khi gọi.")
+
+// LopHocPhan · Hạng 8 2 theo bộ lọc hiện tại.
+Hạng 8 2 =
+VAR hang=RANKX(ALLSELECTED('LopHocPhan'[Lop]),[Nguy cơ cao],,DESC,Dense) RETURN IF(NOT ISBLANK([Nguy cơ cao]) && hang<=15,1,0)
+
+// LopHocPhan · Lớp nào cần thêm cố vấn?
+Nhận xét 8 2 =
+IF(ISBLANK([Tỷ lệ nguy cơ]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Tỷ lệ nguy cơ],"0.0%","vi-VN") & " SV thuộc nhóm nguy cơ cao.")
+
+// LopHocPhan · Tỷ lệ đứt hoạt động tăng vào tuần nào?
+Nhận xét 8 3 =
+IF(ISBLANK([Đứt hoạt động]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Đứt hoạt động],"#,0","vi-VN") & " SV đã ngắt · loại các lớp đã kết thúc trước khi nhắc.")
+
+// LopHocPhan · Bao nhiêu sinh viên đổi nhóm nguy cơ?
+Nhận xét 8 4 =
+IF(ISBLANK([Mới vào nhóm đỏ]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Mới vào nhóm đỏ],"#,0","vi-VN") & " SV mới vào nhóm · chưa có nhật ký can thiệp.")
+
+// LopHocPhan · Số · Tin cậy mẫu theo bộ lọc hiện tại.
+Số · Tin cậy mẫu =
+IF(ISBLANK([Tin cậy mẫu]),"—",FORMAT([Tin cậy mẫu],"0.0%","vi-VN"))
+
+// LopHocPhan · Đổi · Tin cậy mẫu theo bộ lọc hiện tại.
+Đổi · Tin cậy mẫu =
+VAR d0=BLANK() RETURN IF(ISBLANK([Tin cậy mẫu]),"Chưa có dữ liệu",IF([Tin cậy mẫu]>=.999,"✓  ",IF([Tin cậy mẫu]<0.99,"×  ","!  ")) & "Toàn nguồn")
+
+// LopHocPhan · Màu · Tin cậy mẫu theo bộ lọc hiện tại.
+Màu · Tin cậy mẫu =
+VAR d0=BLANK() RETURN IF([Tin cậy mẫu]>=.999,"#136A47",IF([Tin cậy mẫu]<0.99,"#AE332A","#9A5D02"))
+
+// LopHocPhan · Số · Số ngoại lệ theo bộ lọc hiện tại.
+Số · Số ngoại lệ =
+IF(ISBLANK([Số ngoại lệ]),"—",FORMAT([Số ngoại lệ],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Số ngoại lệ theo bộ lọc hiện tại.
+Đổi · Số ngoại lệ =
+VAR d0=BLANK() RETURN IF(ISBLANK([Số ngoại lệ]),"Chưa có dữ liệu",IF([Số ngoại lệ]<=0,"✓  ",IF([Số ngoại lệ]>10,"×  ","!  ")) & "Toàn nguồn")
+
+// LopHocPhan · Màu · Số ngoại lệ theo bộ lọc hiện tại.
+Màu · Số ngoại lệ =
+VAR d0=BLANK() RETURN IF([Số ngoại lệ]<=0,"#136A47",IF([Số ngoại lệ]>10,"#AE332A","#9A5D02"))
+
+// LopHocPhan · Số · Trễ dữ liệu theo bộ lọc hiện tại.
+Số · Trễ dữ liệu =
+IF(ISBLANK([Trễ dữ liệu]),"—",FORMAT([Trễ dữ liệu],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Trễ dữ liệu theo bộ lọc hiện tại.
+Đổi · Trễ dữ liệu =
+VAR d0=BLANK() RETURN IF(ISBLANK([Trễ dữ liệu]),"Chưa có dữ liệu",IF([Trễ dữ liệu]<=1,"✓  ",IF([Trễ dữ liệu]>7,"×  ","!  ")) & "Toàn nguồn")
+
+// LopHocPhan · Màu · Trễ dữ liệu theo bộ lọc hiện tại.
+Màu · Trễ dữ liệu =
+VAR d0=BLANK() RETURN IF([Trễ dữ liệu]<=1,"#136A47",IF([Trễ dữ liệu]>7,"#AE332A","#9A5D02"))
+
+// LopHocPhan · Cấu hình nào chưa đạt mục tiêu?
+Nhận xét 9 1 =
+IF(ISBLANK([Chuẩn thiết kế]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Chuẩn thiết kế],"0.0%","vi-VN") & " số lớp đạt ít nhất 4/5 tiêu chí.")
+
+// LopHocPhan · Nguồn nào có mốc dữ liệu gần nhất?
+Nhận xét 9 2 =
+IF(ISBLANK([Trễ dữ liệu]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Trễ dữ liệu],"#,0","vi-VN") & " ngày từ hoạt động cuối đến lần nạp báo cáo.")
+
+// LopHocPhan · Loại ngoại lệ nào cần sửa trước?
+Nhận xét 9 3 =
+IF(ISBLANK([Số ngoại lệ]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Số ngoại lệ],"#,0","vi-VN") & " lượt vi phạm · kiểm tra nguồn và khóa nối.")
+
+// LopHocPhan · Những nhóm nào cần loại khi tính KPI?
+Nhận xét 9 4 =
+IF(ISBLANK([Giảng viên]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Giảng viên],"#,0","vi-VN") & " GV được ưu tiên vai trò · không cộng các nhóm.")
+
+// LopHocPhan · Số · Hoạt động LMS theo bộ lọc hiện tại.
+Số · Hoạt động LMS =
+IF(ISBLANK([Hoạt động LMS]),"—",FORMAT([Hoạt động LMS],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Hoạt động LMS theo bộ lọc hiện tại.
+Đổi · Hoạt động LMS =
+VAR d0=BLANK() RETURN IF(ISBLANK([Hoạt động LMS]),"Chưa có dữ liệu","" & "Cấu hình hiện tại")
+
+// LopHocPhan · Màu · Hoạt động LMS theo bộ lọc hiện tại.
+Màu · Hoạt động LMS =
+VAR d0=BLANK() RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0>0,"#136A47","#AE332A"))
+
+// LopHocPhan · Số · Tuân thủ theo bộ lọc hiện tại.
+Số · Tuân thủ =
+IF(ISBLANK([Tuân thủ]),"—",FORMAT([Tuân thủ],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Tuân thủ theo bộ lọc hiện tại.
+Đổi · Tuân thủ =
+VAR d0=BLANK() RETURN IF(ISBLANK([Tuân thủ]),"Chưa có dữ liệu",IF([Tuân thủ]>=4,"✓  ",IF([Tuân thủ]<3,"×  ","!  ")) & "Cấu hình hiện tại")
+
+// LopHocPhan · Màu · Tuân thủ theo bộ lọc hiện tại.
+Màu · Tuân thủ =
+VAR d0=BLANK() RETURN IF([Tuân thủ]>=4,"#136A47",IF([Tuân thủ]<3,"#AE332A","#9A5D02"))
+
+// LopHocPhan · Lớp tương tác thế nào qua từng tuần?
+Nhận xét 10 1 =
+IF(ISBLANK([SV trong lớp]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([SV trong lớp],"#,0","vi-VN") & " sinh viên đã ghi danh.")
+
+// LopHocPhan · Tiêu chí thiết kế nào còn thiếu?
+Nhận xét 10 2 =
+IF(ISBLANK([Tuân thủ]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Tuân thủ],"#,0","vi-VN") & " trên 5 tiêu chí.")
+
+// LopHocPhan · Có vấn đề theo bộ lọc hiện tại.
+Có vấn đề =
+IF([Chờ chấm]>0 || [Chưa xong]>0,1,0)
+
+// LopHocPhan · Hoạt động nào cần xử lý?
+Nhận xét 10 3 =
+IF(ISBLANK([Chờ trên 14 ngày]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Chờ trên 14 ngày],"#,0","vi-VN") & " bài chờ trên 14 ngày.")
+
+// LopHocPhan · Phổ điểm khác học kỳ như thế nào?
+Nhận xét 10 4 =
+IF(ISBLANK([Điểm tổng trung bình]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Điểm tổng trung bình],"0.00","vi-VN") & " điểm trung bình.")
+
+// LopHocPhan · Số · Điểm nguy cơ theo bộ lọc hiện tại.
+Số · Điểm nguy cơ =
+IF(ISBLANK([Điểm nguy cơ]),"—",FORMAT([Điểm nguy cơ],"0.0","vi-VN"))
+
+// LopHocPhan · Đổi · Điểm nguy cơ theo bộ lọc hiện tại.
+Đổi · Điểm nguy cơ =
+VAR a0=CALCULATE([Điểm nguy cơ],'TheoDoi'[TuanLui]=0) VAR b0=CALCULATE([Điểm nguy cơ],'TheoDoi'[TuanLui]=1) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Điểm nguy cơ]),"Chưa có dữ liệu",IF([Điểm nguy cơ]<=[Chọn VangBao],"✓  ",IF([Điểm nguy cơ]>[Chọn Bao],"×  ","!  ")) & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0.0","vi-VN") & " · 7 ngày"))
+
+// LopHocPhan · Màu · Điểm nguy cơ theo bộ lọc hiện tại.
+Màu · Điểm nguy cơ =
+VAR a0=CALCULATE([Điểm nguy cơ],'TheoDoi'[TuanLui]=0) VAR b0=CALCULATE([Điểm nguy cơ],'TheoDoi'[TuanLui]=1) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF([Điểm nguy cơ]<=[Chọn VangBao],"#136A47",IF([Điểm nguy cơ]>[Chọn Bao],"#AE332A","#9A5D02"))
+
+// LopHocPhan · Số · Vắng ngày theo bộ lọc hiện tại.
+Số · Vắng ngày =
+IF(ISBLANK([Vắng ngày]),"—",FORMAT([Vắng ngày],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Vắng ngày theo bộ lọc hiện tại.
+Đổi · Vắng ngày =
+VAR a0=CALCULATE([Vắng ngày],'TheoDoi'[TuanLui]=0) VAR b0=CALCULATE([Vắng ngày],'TheoDoi'[TuanLui]=1) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Vắng ngày]),"Chưa có dữ liệu",IF([Vắng ngày]<=7,"✓  ",IF([Vắng ngày]>[Chọn Nghi],"×  ","!  ")) & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0","vi-VN") & " · 7 ngày"))
+
+// LopHocPhan · Màu · Vắng ngày theo bộ lọc hiện tại.
+Màu · Vắng ngày =
+VAR a0=CALCULATE([Vắng ngày],'TheoDoi'[TuanLui]=0) VAR b0=CALCULATE([Vắng ngày],'TheoDoi'[TuanLui]=1) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF([Vắng ngày]<=7,"#136A47",IF([Vắng ngày]>[Chọn Nghi],"#AE332A","#9A5D02"))
+
+// LopHocPhan · Số · Thiếu bài theo bộ lọc hiện tại.
+Số · Thiếu bài =
+IF(ISBLANK([Thiếu bài]),"—",FORMAT([Thiếu bài],"0.0%","vi-VN"))
+
+// LopHocPhan · Đổi · Thiếu bài theo bộ lọc hiện tại.
+Đổi · Thiếu bài =
+VAR a0=CALCULATE([Thiếu bài],'TheoDoi'[TuanLui]=0) VAR b0=CALCULATE([Thiếu bài],'TheoDoi'[TuanLui]=1) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Thiếu bài]),"Chưa có dữ liệu",IF([Thiếu bài]<=.1,"✓  ",IF([Thiếu bài]>0.3,"×  ","!  ")) & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"0.0%","vi-VN") & " · 7 ngày"))
+
+// LopHocPhan · Màu · Thiếu bài theo bộ lọc hiện tại.
+Màu · Thiếu bài =
+VAR a0=CALCULATE([Thiếu bài],'TheoDoi'[TuanLui]=0) VAR b0=CALCULATE([Thiếu bài],'TheoDoi'[TuanLui]=1) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF([Thiếu bài]<=.1,"#136A47",IF([Thiếu bài]>0.3,"#AE332A","#9A5D02"))
+
+// LopHocPhan · Số · Quiz dở dang theo bộ lọc hiện tại.
+Số · Quiz dở dang =
+IF(ISBLANK([Quiz dở dang]),"—",FORMAT([Quiz dở dang],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Quiz dở dang theo bộ lọc hiện tại.
+Đổi · Quiz dở dang =
+VAR a0=CALCULATE([Quiz dở dang],'TheoDoi'[TuanLui]=0) VAR b0=CALCULATE([Quiz dở dang],'TheoDoi'[TuanLui]=1) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Quiz dở dang]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0","vi-VN") & " · 7 ngày"))
+
+// LopHocPhan · Màu · Quiz dở dang theo bộ lọc hiện tại.
+Màu · Quiz dở dang =
+VAR a0=CALCULATE([Quiz dở dang],'TheoDoi'[TuanLui]=0) VAR b0=CALCULATE([Quiz dở dang],'TheoDoi'[TuanLui]=1) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0<0,"#136A47","#AE332A"))
+
+// LopHocPhan · Số · Điểm tạm theo bộ lọc hiện tại.
+Số · Điểm tạm =
+IF(ISBLANK([Điểm tạm]),"—",FORMAT([Điểm tạm],"0.0","vi-VN"))
+
+// LopHocPhan · Đổi · Điểm tạm theo bộ lọc hiện tại.
+Đổi · Điểm tạm =
+VAR a0=CALCULATE([Điểm tạm],'TheoDoi'[TuanLui]=0) VAR b0=CALCULATE([Điểm tạm],'TheoDoi'[TuanLui]=1) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Điểm tạm]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0.0","vi-VN") & " · 7 ngày"))
+
+// LopHocPhan · Màu · Điểm tạm theo bộ lọc hiện tại.
+Màu · Điểm tạm =
+VAR a0=CALCULATE([Điểm tạm],'TheoDoi'[TuanLui]=0) VAR b0=CALCULATE([Điểm tạm],'TheoDoi'[TuanLui]=1) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0>0,"#136A47","#AE332A"))
+
+// LopHocPhan · Hoạt động và cập nhật điểm diễn ra khi nào?
+Nhận xét 11 1 =
+IF(ISBLANK([Vắng ngày]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Vắng ngày],"#,0","vi-VN") & " ngày vắng dài nhất trong các lớp.")
+
+// LopHocPhan · Yếu tố nào đóng góp nhiều nhất?
+Nhận xét 11 2 =
+IF(ISBLANK([Điểm nguy cơ]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Điểm nguy cơ],"0.0","vi-VN") & " điểm · xem lại từng yếu tố trước khi tư vấn.")
+
+// LopHocPhan · Hiện 11 theo bộ lọc hiện tại.
+Hiện 11 =
+IF(NOT ISBLANK([Điểm cảnh báo]) && HASONEVALUE('HoSo'[SinhVien]),1,0)
+
+// LopHocPhan · Lớp nào cần ưu tiên hỗ trợ?
+Nhận xét 11 3 =
+IF(ISBLANK([Thiếu bài]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Thiếu bài],"0.0%","vi-VN") & " bài đã đến hạn chưa nộp.")
+
+// LopHocPhan · Nguy cơ thay đổi ra sao?
+Nhận xét 11 4 =
+IF(ISBLANK([Chọn Bao]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Chọn Bao],"#,0","vi-VN") & " điểm là mức cảnh báo cao.")
+
+// LopHocPhan · Số · Lớp học phần theo bộ lọc hiện tại.
+Số · Lớp học phần =
+IF(ISBLANK([Lớp học phần]),"—",FORMAT([Lớp học phần],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Lớp học phần theo bộ lọc hiện tại.
+Đổi · Lớp học phần =
+VAR d0=BLANK() RETURN IF(ISBLANK([Lớp học phần]),"Chưa có dữ liệu","" & "Cấu hình hiện tại")
+
+// LopHocPhan · Màu · Lớp học phần theo bộ lọc hiện tại.
+Màu · Lớp học phần =
+VAR d0=BLANK() RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0>0,"#136A47","#AE332A"))
+
+// LopHocPhan · Số · Bản nộp đã gửi theo bộ lọc hiện tại.
+Số · Bản nộp đã gửi =
+IF(ISBLANK([Bản nộp đã gửi]),"—",FORMAT([Bản nộp đã gửi],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Bản nộp đã gửi theo bộ lọc hiện tại.
+Đổi · Bản nộp đã gửi =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Bản nộp đã gửi],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Bản nộp đã gửi],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Bản nộp đã gửi]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Bản nộp đã gửi theo bộ lọc hiện tại.
+Màu · Bản nộp đã gửi =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Bản nộp đã gửi],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Bản nộp đã gửi],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0>0,"#136A47","#AE332A"))
+
+// LopHocPhan · Nhịp · Bản nộp đã gửi theo bộ lọc hiện tại.
+Nhịp · Bản nộp đã gửi =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([Bản nộp đã gửi],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")
+
+// LopHocPhan · Số · Lượt Quiz kết thúc theo bộ lọc hiện tại.
+Số · Lượt Quiz kết thúc =
+IF(ISBLANK([Lượt Quiz kết thúc]),"—",FORMAT([Lượt Quiz kết thúc],"#,0","vi-VN"))
+
+// LopHocPhan · Đổi · Lượt Quiz kết thúc theo bộ lọc hiện tại.
+Đổi · Lượt Quiz kết thúc =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Lượt Quiz kết thúc],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Lượt Quiz kết thúc],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Lượt Quiz kết thúc]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"#,0","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Lượt Quiz kết thúc theo bộ lọc hiện tại.
+Màu · Lượt Quiz kết thúc =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Lượt Quiz kết thúc],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Lượt Quiz kết thúc],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0>0,"#136A47","#AE332A"))
+
+// LopHocPhan · Nhịp · Lượt Quiz kết thúc theo bộ lọc hiện tại.
+Nhịp · Lượt Quiz kết thúc =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([Lượt Quiz kết thúc],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")
+
+// LopHocPhan · Ghi danh thay đổi thế nào?
+Nhận xét 13 1 =
+IF(ISBLANK([Lượt ghi danh sinh viên]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Lượt ghi danh sinh viên],"#,0","vi-VN") & " lượt sinh viên ghi danh.")
+
+// LopHocPhan · Học kỳ nào có nhiều lớp?
+Nhận xét 13 2 =
+IF(ISBLANK([Lớp học phần]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Lớp học phần],"#,0","vi-VN") & " lớp trong phạm vi.")
+
+// LopHocPhan · Hạng 13 3 theo bộ lọc hiện tại.
+Hạng 13 3 =
+VAR hang=RANKX(ALLSELECTED('HoatDong'[LoaiHoatDong]),[Hoạt động LMS],,DESC,Dense) RETURN IF(NOT ISBLANK([Hoạt động LMS]) && hang<=6,1,0)
+
+// LopHocPhan · Học liệu nào được sử dụng nhiều?
+Nhận xét 13 3 =
+IF(ISBLANK([Hoạt động LMS]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Hoạt động LMS],"#,0","vi-VN") & " mục được thiết kế.")
+
+// LopHocPhan · Bài nộp và Quiz thay đổi ra sao?
+Nhận xét 13 4 =
+IF(ISBLANK([Số sự kiện]),"Không có dữ liệu · thử xóa bộ lọc",FORMAT([Số sự kiện],"#,0","vi-VN") & " lượt học tập.")
+
+// LopHocPhan · Số · Chấm kịp theo bộ lọc hiện tại.
+Số · Chấm kịp =
+IF(ISBLANK([Chấm kịp]),"—",FORMAT([Chấm kịp],"0.0%","vi-VN"))
+
+// LopHocPhan · Đổi · Chấm kịp theo bộ lọc hiện tại.
+Đổi · Chấm kịp =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Chấm kịp],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Chấm kịp],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK([Chấm kịp]),"Chưa có dữ liệu","" & IF(ISBLANK(d0),"Thiếu kỳ so sánh",IF(d0>0,"▲ ",IF(d0<0,"▼ ","= ")) & FORMAT(ABS(d0),"0.0%","vi-VN") & " · 30 ngày"))
+
+// LopHocPhan · Màu · Chấm kịp theo bộ lọc hiện tại.
+Màu · Chấm kịp =
+VAR ngay0=[Đến ngày] VAR a0=CALCULATE([Chấm kịp],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-30 && 'Ngay'[Ngay]<=ngay0) VAR b0=CALCULATE([Chấm kịp],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>ngay0-60 && 'Ngay'[Ngay]<=ngay0-30) VAR d0=IF(NOT ISBLANK(b0) && NOT ISBLANK(a0),a0-b0) RETURN IF(ISBLANK(d0) || d0=0,"#54766A",IF(d0>0,"#136A47","#AE332A"))
+
+// LopHocPhan · Nhịp · Chấm kịp theo bộ lọc hiện tại.
+Nhịp · Chấm kịp =
+VAR d0=[Đến ngày] VAR ds=ADDCOLUMNS(GENERATESERIES(0,11),"@v",VAR end0=d0-7*[Value] RETURN CALCULATE([Chấm kịp],REMOVEFILTERS('Ngay'),'Ngay'[Ngay]>end0-7 && 'Ngay'[Ngay]<=end0)) VAR vmax=MAXX(ds,[@v]) RETURN IF(vmax>0,CONCATENATEX(ds,IF(ISBLANK([@v]),"·",UNICHAR(9601+MIN(7,MAX(0,INT(7*[@v]/vmax))))),"",[Value],DESC),"")

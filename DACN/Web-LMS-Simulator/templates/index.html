@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf" content="{{ csrf }}" />
+    <link rel="icon" href="/static/logo.svg" />
+    <title>Web LMS Simulator · Đại học Đà Lạt</title>
+    <link rel="stylesheet" href="/static/css/app.css" />
+    <script defer src="/static/vendor/lucide.js"></script>
+    <script defer src="/static/vendor/chart.js"></script>
+    <script defer src="/static/js/app.js"></script>
+    <script defer src="/static/js/directory.js"></script>
+    <script defer src="/static/js/erd.js"></script>
+    <script defer src="/static/js/pages.js"></script>
+  </head>
+  <body>
+    <aside id="side">
+      <a class="brand" href="#dashboard"
+        ><span class="logo"><i data-lucide="graduation-cap"></i></span
+        ><span>LMS Simulator<small>Đại học Đà Lạt</small></span></a
+      >
+      <nav id="nav"></nav>
+      <div class="campus">
+        <i data-lucide="landmark"></i>
+        <div>Khoa Công nghệ Thông tin<small>Trường Đại học Đà Lạt</small></div>
+      </div>
+    </aside>
+    <div id="shade"></div>
+    <div class="frame">
+      <header>
+        <button id="menu" aria-label="Bật tắt thanh điều hướng"><i data-lucide="panel-left"></i></button>
+        <span class="crumb">Không gian quản trị</span><i class="crumb" data-lucide="chevron-right"></i
+        ><b id="where">Tổng quan</b>
+        <div class="push"></div>
+        <span id="connection" class="badge">Đang kiểm tra</span>
+        <label class="switch" title="Bật để chỉ xem trước, không ghi dữ liệu"
+          ><input id="dry" type="checkbox" checked /><span></span>Chạy thử</label
+        >
+        <div class="avatar" title="Quản trị viên">QT</div>
+      </header>
+      <main>
+        <div id="notice" role="alert" hidden></div>
+        <div class="heading">
+          <div>
+            <h1 id="title">Tổng quan</h1>
+            <div id="subtitle"></div>
+          </div>
+          <div class="actions" id="tools"></div>
+        </div>
+        <section id="content" aria-live="polite"><div class="empty">Đang tải dữ liệu…</div></section>
+      </main>
+    </div>
+    <dialog id="popup">
+      <div class="dialog-head">
+        <h2 id="dialogtitle"></h2>
+        <button id="close" aria-label="Đóng"><i data-lucide="x"></i></button>
+      </div>
+      <div id="body"></div>
+      <div class="actions" id="foot"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

@@ -1,0 +1,122 @@
+{
+  "name": "Đại học Đà Lạt · Phân tích LMS",
+  "dataColors": [
+    "#10704F",
+    "#62AE98",
+    "#7BCE9B",
+    "#BDE7D0",
+    "#275C4D"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#153C31",
+  "tableAccent": "#10704F",
+  "secondaryBackground": "#F1F5F0",
+  "good": "#136940",
+  "neutral": "#B56A0B",
+  "bad": "#AD3131",
+  "minimum": "#E5F4EB",
+  "center": "#7BCE9B",
+  "maximum": "#10704F",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Times New Roman",
+      "fontSize": 43,
+      "color": "#123F38"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 16,
+      "color": "#153C31"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13,
+      "color": "#153C31"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 12,
+      "color": "#305951"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "title": [
+          {
+            "fontFamily": "Segoe UI Semibold",
+            "fontSize": 16,
+            "fontColor": {
+              "solid": {
+                "color": "#153C31"
+              }
+            }
+          }
+        ],
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#D4E3D9"
+              }
+            },
+            "radius": 9
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F1F5F0"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    },
+    "card": {
+      "*": {
+        "labels": [
+          {
+            "fontFamily": "Times New Roman",
+            "fontSize": 43,
+            "color": {
+              "solid": {
+                "color": "#123F38"
+              }
+            },
+            "labelDisplayUnits": 0
+          }
+        ],
+        "categoryLabels": [
+          {
+            "fontFamily": "Segoe UI",
+            "fontSize": 16,
+            "color": {
+              "solid": {
+                "color": "#305951"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

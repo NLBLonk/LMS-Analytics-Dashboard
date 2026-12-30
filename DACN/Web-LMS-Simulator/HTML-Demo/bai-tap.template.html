@@ -1,0 +1,385 @@
+<style>
+#bt{--warm:var(--warning);--rust:var(--danger);--space:clamp(14px,1.16vw,32px);padding:var(--space);background:var(--bg);color:var(--ink);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space);font:1rem/1.42 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;min-height:calc(100vh - var(--head));align-content:start}
+#bt .bt-wide{grid-column:1/-1}
+#bt :is(article,.bt-controls,.bt-kpis>div){min-width:0;padding:1.28rem 1.42rem;background:#fff;border-radius:.95rem;border:1px solid var(--edge)}
+#bt h2{font-size:1.23rem;font-weight:700;line-height:1.35;color:var(--ink)}
+#bt p{margin:.24rem 0 1rem;color:var(--muted)}
+#bt .bt-controls{display:grid;grid-template-columns:12rem minmax(10rem,1fr) 10rem 10rem auto;align-items:end;gap:.96rem;padding:1rem 1.24rem}
+#bt label{min-width:0;color:var(--muted);display:grid;gap:.24rem;font-size:.96rem}
+#bt :is(select,input,.bt-btn){min-width:0;height:2.7rem;border:1px solid var(--control-border);color:var(--ink);border-radius:.55rem;background-color:white;font-size:1rem}
+#bt :is(select,input){width:100%}
+#bt .bt-btn{padding:0 1rem;background:#f7fbf9;font-weight:500}
+#bt :is(.bt-btn,select):hover{background-color:var(--hover);border-color:#78b79f}
+#bt .bt-btn:disabled{opacity:.46;cursor:default}
+#bt .bt-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(var(--space)*.74)}
+#bt .bt-kpis>div{padding:1.12rem 1.25rem;color:var(--muted)}
+#bt .bt-kpis strong{display:block;font-size:2.24rem;line-height:1.25;color:var(--ink);margin:.15rem 0 .21rem}
+#bt .bt-kpis small{display:block;font-size:.94rem}
+#bt .bt-warn{color:var(--rust)}
+#bt .bt-link{color:var(--rust);font-weight:500;text-decoration:underline;text-underline-offset:.18em;text-align:left}
+#bt .bt-link:hover{background:#fff2eb}
+#bt .bt-plot{display:flex;flex-direction:column}
+#bt .bt-body{flex:1;display:flex;flex-direction:column}
+#bt .bt-legend{display:flex;gap:1.05rem;flex-wrap:wrap;font-size:.95rem;margin:.24rem 0 .74rem}
+#bt .bt-legend span{display:inline-flex;gap:.42rem;align-items:center}
+#bt .bt-legend i{display:inline-block;width:.76rem;height:.76rem;border-radius:.16rem}
+#bt .bt-green{background:var(--green);color:white}
+#bt .bt-warm{background:var(--warm);color:var(--ink)}
+#bt .bt-rust{background:var(--rust);color:white}
+#bt .bt-stack-row{display:grid;grid-template-columns:7.2rem 1fr;align-items:center;margin:.38rem 0;gap:.52rem}
+#bt .bt-stack{border-radius:.32rem;display:flex;overflow:hidden;height:1.94rem}
+#bt .bt-stack b{display:grid;place-items:center;font-size:.87rem;overflow:hidden;white-space:nowrap}
+#bt .bt-note{margin:auto 0 0;padding-top:1rem;color:var(--muted);font-size:.93rem}
+#bt .bt-bars{display:flex;align-items:stretch;gap:1rem;border-bottom:1px solid var(--edge);margin:2.5rem 0 2.5rem;min-height:11.8rem;flex:1}
+#bt .bt-col{position:relative;flex:1;display:flex;align-items:end;min-width:0}
+#bt .bt-col>div{border-radius:.4rem .4rem 0 0;width:100%;position:relative}
+#bt .bt-col :is(b,span){position:absolute;width:100%;text-align:center;left:0}
+#bt .bt-col b{bottom:calc(100% + .38rem);color:var(--ink)}
+#bt .bt-col span{top:calc(100% + .85rem);color:var(--muted);font-size:.94rem}
+#bt [data-btip]{cursor:help}
+#bt .bt-stack:hover,#bt .bt-col:hover>div{filter:brightness(.94)}
+#bt .bt-empty{padding:3rem .9rem;color:var(--muted);text-align:center;background:#f7fbf9;border-radius:.6rem;margin:auto 0}
+#bt .bt-table{scroll-margin-top:calc(var(--head) + 1rem)}
+#bt .bt-table-head,#bt .bt-pager,#bt .bt-foot{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap}
+#bt .bt-tools{display:grid;grid-template-columns:minmax(11rem,17rem) 12rem;gap:.7rem}
+#bt .bt-scroll{overflow:auto;scrollbar-width:thin}
+#bt table{min-width:67rem;font-size:1rem;table-layout:fixed}
+#bt :is(td,th){padding:.69rem .45rem;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+#bt :is(th,td):first-child{font-weight:600;padding-left:0;width:24%}
+#bt :is(th,td):nth-child(2){width:21%}
+#bt :is(th,td):nth-child(3){width:13%}
+#bt :is(th,td):nth-child(7){width:11%}
+#bt :is(th,td):last-child{width:9%;padding-left:1rem}
+#bt :is(th,td):nth-child(n+4):nth-child(-n+7){text-align:right}
+#bt th{color:var(--muted);font-size:.94rem;font-weight:600}
+#bt th button{font-weight:600;text-align:inherit;color:inherit}
+#bt th button:hover{background:var(--hover)}
+#bt td small{display:block;color:var(--muted);font-size:.84rem}
+#bt tr:hover td{background:#f7fbf9}
+#bt .bt-pager{justify-content:end;margin-top:1rem;color:var(--muted)}
+#bt .bt-pager .bt-btn{height:2.3rem}
+#bt-count{margin-right:auto}
+#bt .bt-foot{color:var(--muted);font-size:.9rem}
+#bt .bt-swipe{display:none}
+@media(max-width:1120px){#bt .bt-swipe{display:inline}}
+@media(max-width:1150px){
+ #bt .bt-stack-row{grid-template-columns:6.4rem 1fr}
+ #bt article{padding:1.12rem}
+ #bt .bt-kpis>div{padding:1.06rem}
+ #bt .bt-bars{gap:.65rem}
+}
+@media(max-width:920px){
+ #bt{grid-template-columns:minmax(0,1fr)}
+ #bt .bt-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #bt .bt-controls{grid-template-columns:1fr 1fr 1fr}
+ #bt .bt-controls label:nth-child(2){grid-column:span 2}
+}
+@media(max-width:600px){
+ #bt{padding:.8rem;gap:.82rem}
+ #bt .bt-controls{grid-template-columns:1.15fr 1fr;padding:.9rem;gap:.7rem}
+ #bt .bt-controls label:nth-child(2){grid-column:1/-1;grid-row:2}
+ #bt .bt-kpis{gap:.65rem}
+ #bt .bt-kpis strong{font-size:2rem}
+ #bt .bt-kpis>div{padding:.92rem}
+ #bt .bt-stack-row{grid-template-columns:5.85rem 1fr;font-size:.91rem}
+ #bt .bt-stack b{font-size:.79rem}
+ #bt .bt-legend{gap:.7rem}
+ #bt .bt-col span{font-size:.84rem}
+ #bt .bt-tools{grid-template-columns:1fr 1fr;width:100%}
+ #bt .bt-pager{gap:.48rem}
+ #bt .bt-pager .bt-btn{padding:0 .65rem}
+ #bt-count{font-size:.9rem}
+}
+#bt .bt-scatter-frame{position:relative;margin:1.55rem .65rem 2.9rem 3.9rem;height:clamp(18rem,21vw,24rem);background:#f7fbf9;border-left:1px solid var(--control-border);border-bottom:1px solid var(--control-border);font-size:.94rem;color:var(--muted)}
+#bt .bt-scatter-frame::before{content:"";position:absolute;inset:50% 0 auto;border-top:1px dashed var(--control-border)}
+#bt .bt-y{position:absolute;right:calc(100% + .68rem);transform:translateY(50%)}
+#bt .bt-x{position:absolute;top:calc(100% + .8rem);white-space:nowrap;transform:translateX(-50%)}
+#bt .bt-x.start{transform:none}
+#bt .bt-x.end{transform:translateX(-100%)}
+#bt .bt-dot{position:absolute;display:block;transform:translate(-50%,50%);height:1.05rem;width:1.05rem;border-radius:50%;border:1px solid #ffffffb8;background:color-mix(in srgb,var(--green) 83%,transparent);touch-action:manipulation}
+#bt .bt-dot.low{background:color-mix(in srgb,var(--danger) 88%,transparent)}
+#bt .bt-dot:hover,#bt .bt-dot:focus{z-index:2;outline:2px solid var(--pine);outline-offset:2px}
+#bt .bt-scatter-card .bt-note{margin:0;padding-top:.15rem}
+#bt .bt-scatter-card .bt-legend{margin:.45rem 0 0;font-size:.9rem;color:var(--muted)}
+#bt .bt-scatter-card .bt-legend i{border-radius:50%}
+#bt .bt-scatter-card .bt-empty{margin-top:1.2rem}
+@media(max-width:600px){
+ #bt .bt-x.compact-hide{display:none}
+ #bt .bt-scatter-frame{margin-left:3.15rem;margin-right:.3rem;font-size:.85rem;height:16rem}
+ #bt .bt-dot{width:.84rem;height:.84rem}
+ #bt .bt-scatter-card .bt-legend{gap:.4rem .8rem}
+}
+</style>
+<main id="bt" hidden aria-label="Phân tích bài tập">
+ <section class="bt-wide bt-controls" aria-label="Bộ lọc bài tập">
+  <label>Học kỳ<select id="bt-term"></select></label>
+  <label>Lớp học phần<select id="bt-class"></select></label>
+  <label>Giảng viên<select id="bt-staff"></select></label>
+  <label>Hình thức<select id="bt-team"><option value="*">Tất cả</option><option value="0">Cá nhân</option><option value="1">Nhóm</option></select></label>
+  <button id="bt-reset" class="bt-btn">Đặt lại</button>
+ </section>
+ <section id="bt-summary" class="bt-kpis bt-wide" aria-label="Chỉ số bài tập" aria-live="polite"></section>
+ <article class="bt-plot">
+  <h2>Bài phải nộp: đúng hạn, trễ, chưa nộp</h2>
+  <p>So sánh các học kỳ theo hạn nộp gốc. Mỗi lượt là một sinh viên phải nộp một bài.</p>
+  <div class="bt-legend"><span><i class="bt-green"></i>Đúng hạn</span><span><i class="bt-warm"></i>Trễ</span><span><i class="bt-rust"></i>Chưa nộp</span></div>
+  <div id="bt-status" class="bt-body"></div>
+ </article>
+ <article class="bt-plot">
+  <h2>Bài nộp trễ thường trễ bao lâu?</h2>
+  <p>Chỉ tính bài nộp sau hạn gốc. Bài được gia hạn riêng vẫn có thể bị tính trễ vì thiếu dữ liệu gia hạn.</p>
+  <div id="bt-delay" class="bt-body"></div>
+ </article>
+ <article class="bt-wide bt-scatter-card">
+  <h2>Giao nhiều bài thì tỷ lệ nộp có giảm không?</h2>
+  <p>Mỗi chấm là một lớp. Càng sang phải, lớp càng có nhiều bài tập. Càng lên cao, tỷ lệ nộp càng lớn.</p>
+  <div id="bt-scatter"></div>
+ </article>
+ <article class="bt-wide bt-table" id="bt-list">
+  <div class="bt-table-head"><h2>Bài tập ít người nộp nhất</h2>
+   <div class="bt-tools">
+    <input id="bt-find" type="search" aria-label="Tìm bài tập hoặc lớp" placeholder="Tìm bài tập, lớp…">
+    <select id="bt-mode" aria-label="Lọc bảng bài tập"><option value="all">Tất cả bài đến hạn</option><option value="none">Không ai nộp</option><option value="open">Có bản chưa gửi</option></select>
+   </div>
+  </div>
+  <p>Chỉ tính bài đã đến hạn và có sinh viên phải nộp. Mặc định xếp theo tỷ lệ nộp tăng dần. Cột “Mở chưa nộp” đếm bản mới hoặc nháp.<span class="bt-swipe"> Vuốt ngang để xem các cột còn lại.</span></p>
+  <div class="bt-scroll" tabindex="0" aria-label="Bảng bài tập theo lớp">
+   <table><thead><tr>
+    <th>Bài tập</th><th>Lớp</th><th><button data-bsort="due">Hạn nộp</button></th>
+    <th><button data-bsort="need">Phải nộp</button></th><th><button data-bsort="sent">Đã nộp</button></th>
+    <th><button data-bsort="delay">Trễ</button></th><th><button data-bsort="opened">Mở chưa nộp</button></th><th>Hình thức</th>
+   </tr></thead><tbody id="bt-rows"></tbody></table>
+  </div>
+  <div class="bt-pager"><span id="bt-count" aria-live="polite"></span><button class="bt-btn" id="bt-prev">Trước</button><span id="bt-page"></span><button class="bt-btn" id="bt-next">Sau</button></div>
+ </article>
+ <div class="bt-wide bt-foot"><span id="bt-source"></span><span>Bài nhóm tính theo sinh viên · Năm học ước tính</span></div>
+</main>
+<script id="assignment-data" type="application/json">%%TASKS%%</script>
+<script>
+function initAssignments({classes,terms,termName,cmp,opts,any,sum,dec,pct}){
+ const tip=s=>' data-btip="'+esc(s)+'"';
+ const root=$('#bt'), el=id=>$('#bt-'+id);
+ const [term,course,staff,team,find,mode]=['term','class','staff','team','find','mode'].map(el);
+ const byClass=new Map(classes.map(c=>[c.id,c]));
+ const tasks=JSON.parse($('#assignment-data').textContent);
+ const assigned=new Set(tasks.map(t=>t.c));
+ const offering=classes.filter(c=>assigned.has(c.id));
+ const chartEmpty='<div class="bt-empty">Chưa có bài đến hạn với sinh viên phải nộp.</div>';
+ const short=k=>'HK'+k[5]+' '+k.slice(2,4)+'–'+String(+k.slice(0,4)+1).slice(-2);
+ const fmtRate=(n,d)=>!d?'—':(n>0&&100*n/d<.05?'<0,1%':dec(100*n/d).replace(/,0$/,'')+'%');
+ const clock=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+ const deadline=t=>clock.format(t*1000)+' '+day(t*1000+7*3600000);
+ const integerPercents=(counts,total)=>{
+   const raw=counts.map(n=>100*n/total), whole=raw.map(Math.floor);
+   const order=raw.map((n,i)=>[i,n-whole[i]]).sort((a,b)=>b[1]-a[1]);
+   for(const [i] of order.slice(0,100-sum(whole,n=>n)))whole[i]++;
+   return whole;
+ };
+ for(const t of tasks){
+   const c=byClass.get(t.c);
+   t.term=c.term;
+   t.delay=sum(t.late,n=>n);
+   t.sent=t.on+t.delay;
+   t.missing=t.need-t.sent;
+   t.search=fold([t.name,t.id,c.name].join(' '));
+ }
+ fill(term,[any,...terms.slice().reverse().map(k=>[k,termName(k)])]);
+ el('source').textContent='lms_simulation · Đến '+day(data.last)+' · UTC+7';
+ let eligible=[],page=0,sort='rate',dir=1;
+ const pageSize=8;
+ function filtered(){
+   let pool=offering.filter(c=>term.value==='*'||c.term===term.value);
+   const teachers=opts(pool.flatMap(c=>c.staff));
+   if(pool.some(c=>!c.staff.length))teachers.push(['none','Chưa có GV']);
+   fill(staff,[any,...teachers],staff.value);
+   if(staff.value!=='*')pool=pool.filter(c=>staff.value==='none'?!c.staff.length:c.staff.includes(staff.value));
+   fill(course,[any,...pool.map(c=>[c.id,c.name]).sort((a,b)=>cmp(a[1],b[1]))],course.value);
+   const ids=new Set(pool.filter(c=>course.value==='*'||String(c.id)===course.value).map(c=>c.id));
+   return tasks.filter(t=>ids.has(t.c)&&(team.value==='*'||t.team===+team.value));
+ }
+ function totalRows(rows){
+   const need=sum(rows,t=>t.need), on=sum(rows,t=>t.on), sent=sum(rows,t=>t.sent);
+   return {need,on,sent,delay:sent-on,missing:need-sent};
+ }
+ function cards(set,total,latest){
+   const zero=eligible.filter(t=>t.none).length;
+   const sub=key=>latest?'Kỳ gần nhất · '+short(latest.key)+' · '+esc(fmtRate(latest[key],latest.need)):'Chưa có lượt phải nộp';
+   const countClasses=new Set(set.map(t=>t.c)).size;
+   const card=(title,value,caption,hint)=>'<div tabindex="0"'+tip(hint)+'>'+title+'<strong>'+esc(value)+'</strong><small>'+caption+'</small></div>';
+   el('summary').innerHTML=
+     card('Số bài tập',fmt(set.length),'Trong '+fmt(countClasses)+' lớp có giao bài',fmt(eligible.length)+' bài đã đến hạn có sinh viên phải nộp')+
+     card('Tỷ lệ nộp',fmtRate(total.sent,total.need),sub('sent'),fmt(total.sent)+' đã nộp / '+fmt(total.need)+' lượt phải nộp')+
+     card('Tỷ lệ nộp đúng hạn',fmtRate(total.on,total.need),sub('on'),fmt(total.on)+' đúng hạn / '+fmt(total.need)+' lượt phải nộp')+
+     '<div>Bài tập không ai nộp<strong>'+fmt(zero)+'</strong><small>'+(zero?'<button class="bt-link" id="bt-zero">Đã quá hạn, chưa ai nộp ↗</button>':eligible.length?'Mọi bài đến hạn đều đã có người nộp':'Chưa có bài đến hạn cần nộp')+'</small></div>';
+   if(zero)el('zero').onclick=()=>{
+     find.value='';mode.value='none';page=0;table();
+     el('list').scrollIntoView({block:'start'});mode.focus({preventScroll:true});
+   };
+ }
+ function stacks(groups,total){
+   if(!total.need)return chartEmpty;
+   const colors=['green','warm','rust'],labels=['Đúng hạn','Trễ','Chưa nộp'];
+   const rows=groups.map(g=>{
+     const counts=[g.on,g.delay,g.missing],percent=integerPercents(counts,g.need);
+     const hint=termName(g.key)+' · '+fmt(g.need)+' lượt phải nộp\n'+counts.map((n,i)=>labels[i]+'   '+fmt(n)+' ('+pct(n,g.need)+')').join('\n');
+     return '<div class="bt-stack-row"><span>'+short(g.key)+'</span><div class="bt-stack" tabindex="0" aria-label="'+esc(hint)+'"'+tip(hint)+'>'+
+       counts.map((n,i)=>'<b class="bt-'+colors[i]+'" style="width:'+100*n/g.need+'%">'+(n/g.need>=.085?percent[i]+'%':'')+'</b>').join('')+'</div></div>';
+   }).join('');
+   return rows+'<p class="bt-note">Trong <b>'+fmt(total.need)+'</b> lượt phải nộp có '+fmt(total.on)+' lượt đúng hạn, '+fmt(total.delay)+' lượt trễ và '+fmt(total.missing)+' lượt chưa nộp.</p>';
+ }
+ function delays(total){
+   if(!total.need)return chartEmpty;
+   if(!total.delay)return '<div class="bt-empty">Không có lượt nộp trễ trong phạm vi đã chọn.</div>';
+   const labels=['Dưới 1 giờ','1–24 giờ','1–3 ngày','Trên 3 ngày'];
+   const bins=labels.map((_,i)=>sum(eligible,t=>t.late[i]));
+   const percent=integerPercents(bins,total.delay),peak=Math.max(...bins);
+   const bars=bins.map((n,i)=>{
+     const hint=labels[i]+' · '+fmt(n)+' lượt ('+pct(n,total.delay)+')';
+     return '<div class="bt-col" tabindex="0" aria-label="'+esc(hint)+'"'+tip(hint)+'><div class="bt-'+(i<2?'warm':'rust')+'" style="height:'+100*n/peak+'%'+(n?';min-height:2px':'')+'"><b>'+(n&&percent[i]===0?'&lt;1':percent[i])+'%</b></div><span>'+labels[i]+'</span></div>';
+   }).join('');
+   return '<div class="bt-bars">'+bars+'</div><p class="bt-note">Trong <b>'+fmt(total.delay)+'</b> lượt nộp trễ, '+fmt(bins[0])+' lượt trễ dưới 1 giờ và '+fmt(bins[3])+' lượt trễ hơn 3 ngày.</p>';
+ }
+ function scatter(set){
+   const groups=new Map();
+   for(const t of set){
+     if(!groups.has(t.c))groups.set(t.c,{id:t.c,count:0,need:0,sent:0});
+     const g=groups.get(t.c);
+     g.count++;g.need+=t.need;g.sent+=t.sent;
+   }
+   const points=[...groups.values()].filter(g=>g.need);
+   if(!points.length)return chartEmpty;
+   const locations=new Map();
+   for(const g of points){
+     g.rate=g.sent/g.need;
+     g.key=g.count+'-'+g.rate;
+     if(!locations.has(g.key))locations.set(g.key,[]);
+     locations.get(g.key).push(byClass.get(g.id).name+'\n'+fmt(g.count)+' bài tập · '+fmt(g.sent)+' / '+fmt(g.need)+' lượt đã nộp · '+fmtRate(g.sent,g.need));
+   }
+   points.sort((a,b)=>a.count-b.count||a.rate-b.rate);
+   const max=points.at(-1).count;
+   const step=max<=5?1:max<=10?2:max<=25?5:Math.ceil(max/60)*10;
+   const limit=Math.max(3,Math.ceil(max/step))*step;
+   const xLabels=[];
+   for(let i=0;i<=limit;i+=step){
+     const edge=i===0?'start':i===limit?'end':limit/step>=4&&(i/step%2||i===limit-step)?'compact-hide':'';
+     xLabels.push('<span class="bt-x '+edge+'" style="left:'+100*i/limit+'%">'+i+(i===limit?' bài':'')+'</span>');
+   }
+   const yLabels=[0,50,100].map(n=>'<span class="bt-y" style="bottom:'+n+'%">'+n+'%</span>');
+   const dots=points.map((g,i)=>{
+     const hint=locations.get(g.key).join('\n\n');
+     return '<span class="bt-dot'+(g.rate<.5?' low':'')+'" role="img" aria-label="'+esc(hint)+'" tabindex="'+(i?-1:0)+'"'+tip(hint)+' style="left:'+100*g.count/limit+'%;bottom:'+100*g.rate+'%"></span>';
+   });
+   const light=points.filter(g=>g.count<=20),heavy=points.filter(g=>g.count>20);
+   const mean=list=>fmtRate(sum(list,g=>g.rate),list.length);
+   const low=points.filter(g=>g.rate<.5).length;
+   const summary=light.length&&heavy.length?
+     'Tỷ lệ nộp trung bình của '+fmt(heavy.length)+' lớp giao trên 20 bài là <b>'+mean(heavy)+'</b>, so với <b>'+mean(light)+'</b> ở '+fmt(light.length)+' lớp giao tối đa 20 bài. Chênh lệch này chưa cho biết nguyên nhân.':
+     'Tỷ lệ nộp trung bình của '+fmt(points.length)+' lớp là <b>'+mean(points)+'</b>. Bộ lọc hiện tại chưa có đủ hai nhóm để so sánh theo mốc 20 bài.';
+   const omitted=groups.size-points.length;
+   return '<div class="bt-legend"><span><i class="bt-green"></i>Từ 50% · '+fmt(points.length-low)+' lớp</span><span><i class="bt-rust"></i>Dưới 50% · '+fmt(low)+' lớp</span></div>'+
+     '<div class="bt-scatter-frame" role="group" aria-label="Số bài tập và tỷ lệ nộp theo lớp. Dùng phím mũi tên để xem từng lớp.">'+yLabels.join('')+xLabels.join('')+dots.join('')+'</div>'+
+     '<p class="bt-note">'+summary+(omitted?' Có '+fmt(omitted)+' lớp chưa có lượt phải nộp nên không hiển thị.':'')+'</p>';
+ }
+ el('scatter').onkeydown=e=>{
+   if(e.key==='Escape'){hideTip();return}
+   if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key))return;
+   const dots=Array.from(el('scatter').querySelectorAll('.bt-dot'));
+   const current=dots.indexOf(e.target);
+   if(current<0)return;
+   e.preventDefault();
+   const delta=e.key==='ArrowRight'||e.key==='ArrowUp'?1:-1;
+   const next=dots[(current+delta+dots.length)%dots.length];
+   e.target.tabIndex=-1;next.tabIndex=0;next.focus({preventScroll:true});
+ };
+ function table(){
+   const q=fold(find.value);
+   const items=eligible.filter(t=>t.search.includes(q)&&(mode.value==='all'||(mode.value==='none'?t.none:t.opened>0)));
+   const value=t=>sort==='rate'?t.sent/t.need:t[sort];
+   items.sort((a,b)=>dir*(value(a)-value(b))||b.need-a.need||b.due-a.due||a.id-b.id);
+   const pages=Math.max(1,Math.ceil(items.length/pageSize));
+   page=Math.min(pages-1,Math.max(0,page));
+   const start=pageSize*page;
+   el('rows').innerHTML=items.slice(start,start+pageSize).map(t=>{
+     const c=byClass.get(t.c);
+     return '<tr><td>'+esc(t.name)+'</td><td>'+esc(byId.get(t.c).name)+'<small>#'+c.id+' · '+short(c.term)+'</small></td><td>'+deadline(t.due)+'</td><td>'+fmt(t.need)+'</td><td><b class="'+(t.sent*2<t.need?'bt-warn':'')+'">'+fmt(t.sent)+'</b><small>'+esc(fmtRate(t.sent,t.need))+'</small></td><td>'+fmt(t.delay)+'</td><td><b class="'+(t.opened*4>=t.need?'bt-warn':'')+'">'+fmt(t.opened)+'</b></td><td>'+(t.team?'Nhóm':'Cá nhân')+'</td></tr>';
+   }).join('')||'<tr><td colspan="8">Không có bài tập phù hợp.</td></tr>';
+   el('count').textContent=items.length?fmt(start+1)+'–'+fmt(Math.min(start+pageSize,items.length))+' / '+fmt(items.length)+' bài tập':'0 bài tập';
+   el('page').textContent=(page+1)+' / '+fmt(pages);
+   el('prev').disabled=!page;
+   el('next').disabled=page+1>=pages;
+   for(const btn of root.querySelectorAll('[data-bsort]')){
+     const active=btn.dataset.bsort===sort;
+     btn.parentNode.setAttribute('aria-sort',active?(dir>0?'ascending':'descending'):'none');
+     btn.textContent=btn.textContent.replace(/ [↑↓]$/,'')+(active?(dir>0?' ↑':' ↓'):'');
+   }
+ }
+ function render(){
+   hideTip();
+   const set=filtered();
+   eligible=set.filter(t=>t.need);
+   const total=totalRows(eligible);
+   const groups=terms.map(key=>({key,...totalRows(eligible.filter(t=>t.term===key))})).filter(g=>g.need);
+   cards(set,total,groups.at(-1));
+   el('status').innerHTML=stacks(groups,total);
+   el('delay').innerHTML=delays(total);
+   el('scatter').innerHTML=scatter(set);
+   page=0;table();
+ }
+ root.querySelector('.bt-controls').onchange=render;
+ el('reset').onclick=()=>{
+   for(const field of [term,staff,team,course])field.value='*';
+   mode.value='all';find.value='';sort='rate';dir=1;render();
+ };
+ find.oninput=mode.onchange=()=>{page=0;table()};
+ el('prev').onclick=()=>{page--;table()};
+ el('next').onclick=()=>{page++;table()};
+ root.querySelector('thead').onclick=e=>{
+   const btn=e.target.closest('[data-bsort]');
+   if(!btn)return;
+   const key=btn.dataset.bsort;
+   if(key!==sort){sort=key;dir=1}
+   else if(dir===1)dir=-1;
+   else{sort='rate';dir=1}
+   page=0;table();
+ };
+ let focusFrame;
+ root.addEventListener('keydown',e=>{if(e.key==='Escape')cancelAnimationFrame(focusFrame)});
+ root.onpointermove=e=>{
+   const b=e.target.closest('[data-btip]');
+   if(!b)return hideTip();
+   if(e.type==='focusin'){
+     focusFrame=requestAnimationFrame(()=>{
+       if(document.activeElement!==b)return;
+       const r=b.getBoundingClientRect();
+       tooltip(r.left,r.bottom,b.dataset.btip);
+     });
+   }else tooltip(e.clientX,e.clientY,b.dataset.btip);
+ };
+ root.addEventListener('focusin',root.onpointermove);
+ root.addEventListener('focusout',hideTip);
+ root.onpointerleave=hideTip;
+ el('scatter').onclick=e=>{
+   const dot=e.target.closest('.bt-dot');
+   if(!dot)return;
+   dot.focus({preventScroll:true});
+   const r=dot.getBoundingClientRect();
+   tooltip(r.left,r.bottom,dot.dataset.btip);
+ };
+ root.addEventListener('scroll',hideTip,true);
+ function help(){
+   openInfo('Cách tính · Bài tập','<p>Số liệu từ <b>lms_simulation</b> đến hết ngày '+day(data.last)+' theo giờ Việt Nam. Mỗi bài tập được tính một lần theo mã hoạt động. Năm học được ước tính như trang Ghi danh.</p>'+
+     '<h3>Chỉ số và biểu đồ</h3>'+infoTable([
+       ['Số bài tập','Bao gồm cả bài chưa đến hạn và không có hạn.'],
+       ['Phải nộp','Một lượt cho mỗi sinh viên ghi danh trước hoặc đúng hạn gốc của một bài đã đến hạn. Loại tài khoản giảng viên. Đây là ước tính vì thiếu danh sách giao bài riêng.'],
+       ['Tỷ lệ nộp','Số lượt đã gửi chia cho số lượt phải nộp. Dùng bản mới nhất ở trạng thái submitted.'],
+       ['Tỷ lệ nộp đúng hạn','Số lượt gửi không muộn hơn hạn gốc chia cho số lượt phải nộp. Trang Tổng quan dùng mẫu số là các bản đã gửi có hạn.'],
+       ['Số bài và tỷ lệ nộp','Trục ngang đếm tất cả bài tập đã giao. Trục dọc là số lượt đã nộp chia cho số lượt phải nộp đến ngày chốt. Mỗi lớp có trọng số bằng nhau khi tính trung bình theo nhóm. Rê chuột hoặc chạm vào chấm để xem lớp. Các lớp trùng tọa độ dùng chung chú thích.'],
+     ['Kỳ gần nhất','Học kỳ mới nhất có lượt phải nộp trong bộ lọc. Kỳ gần đây có thể chưa kết thúc.'],
+       ['Không ai nộp','Bài đã đến hạn, có người phải nộp và chưa có bản đã gửi nào của sinh viên trong lớp.'],
+       ['Thời gian trễ','Lấy thời điểm cập nhật bản đã gửi trừ hạn gốc. Đúng 1 giờ vào nhóm thứ hai, từ 24 đến hết 72 giờ vào nhóm thứ ba. Không có thông tin gia hạn riêng.']
+     ])+'<h3>Đọc bảng chi tiết</h3><p>Với bài nhóm, các cột đếm theo sinh viên vì thiếu danh sách thành viên nhóm đầy đủ. “Mở chưa nộp” gồm bản mới và nháp trong số lượt chưa nộp. Bản ghi này không xác nhận sinh viên đã xem bài.</p>'+
+     '<p>Chữ cam ở cột đã nộp chỉ tỷ lệ dưới 50%. Ở cột mở chưa nộp, màu cam chỉ tỷ lệ từ 25% số lượt phải nộp. Chọn tiêu đề cột để sắp xếp tăng, giảm, rồi trở về thứ tự ban đầu. Tìm kiếm và bộ lọc trong bảng chỉ áp dụng cho bảng.</p>');
+ }
+ return {render,help};
+}
+</script>
