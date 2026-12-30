@@ -189,6 +189,8 @@ def settings():
 
 @lru_cache(maxsize=8)
 def history(source, last, version, period):
+    if not last:
+        return dict(labels=[], series=[[] for _ in c.KINDS])
     with transaction() as db:
         end = date.fromisoformat(last)
         step = 7 if period == 84 else 1
