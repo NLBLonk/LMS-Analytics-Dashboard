@@ -15,3 +15,12 @@ settings.json
 *.frm
 *.sql.gz
 dlu_user*.csv
+
+# Local credentials and raw LMS exports
+.env.*
+!.env.example
+dlu_*.csv
+*.sql.gz
+*.sql.bak
+backups/
+private-data/
