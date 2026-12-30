@@ -9,18 +9,20 @@
     <link rel="stylesheet" href="/static/css/app.css" />
     <script defer src="/static/vendor/lucide.js"></script>
     <script defer src="/static/vendor/chart.js"></script>
+    <script defer src="/static/js/skip.js"></script>
     <script defer src="/static/js/app.js"></script>
     <script defer src="/static/js/directory.js"></script>
     <script defer src="/static/js/erd.js"></script>
     <script defer src="/static/js/pages.js"></script>
   </head>
   <body>
+    <button type="button" id="skip-content">Đến nội dung chính</button>
     <aside id="side">
       <a class="brand" href="#dashboard"
         ><span class="logo"><i data-lucide="graduation-cap"></i></span
         ><span>LMS Simulator<small>Đại học Đà Lạt</small></span></a
       >
-      <nav id="nav"></nav>
+      <nav id="nav" aria-label="Điều hướng chính"></nav>
       <div class="campus">
         <i data-lucide="landmark"></i>
         <div>Khoa Công nghệ Thông tin<small>Trường Đại học Đà Lạt</small></div>
@@ -33,13 +35,13 @@
         <span class="crumb">Không gian quản trị</span><i class="crumb" data-lucide="chevron-right"></i
         ><b id="where">Tổng quan</b>
         <div class="push"></div>
-        <span id="connection" class="badge">Đang kiểm tra</span>
+        <span id="connection" role="status" class="badge">Đang kiểm tra</span>
         <label class="switch" title="Bật để chỉ xem trước, không ghi dữ liệu"
           ><input id="dry" type="checkbox" checked /><span></span>Chạy thử</label
         >
         <div class="avatar" title="Quản trị viên">QT</div>
       </header>
-      <main>
+      <main tabindex="-1" aria-labelledby="title">
         <div id="notice" role="alert" hidden></div>
         <div class="heading">
           <div>
@@ -51,7 +53,7 @@
         <section id="content" aria-live="polite"><div class="empty">Đang tải dữ liệu…</div></section>
       </main>
     </div>
-    <dialog id="popup">
+    <dialog id="popup" aria-labelledby="dialogtitle">
       <div class="dialog-head">
         <h2 id="dialogtitle"></h2>
         <button id="close" aria-label="Đóng"><i data-lucide="x"></i></button>

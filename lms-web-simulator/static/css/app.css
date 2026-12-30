@@ -59,6 +59,16 @@ button:hover,
   background: #eff7ff;
   border-color: #a6c7e1;
 }
+#skip-content {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 9999;
+}
+#skip-content:not(:focus) {
+  transform: translateY(-200%);
+}
+
 :focus-visible {
   outline: 3px solid #66baf3;
   outline-offset: 2px;
