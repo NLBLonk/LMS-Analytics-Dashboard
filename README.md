@@ -71,8 +71,10 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 USE_MARIADB=false python -m pytest -q
-USE_MARIADB=false APP_HOST=127.0.0.1 APP_PORT=52843 python app.py
+./run-demo.sh
 ```
+
+For subsequent runs, execute `./run-demo.sh` from `lms-web-simulator/`. The launcher binds to localhost and selects SQLite even when the project environment uses MariaDB. Use `APP_PORT=52844 ./run-demo.sh` if the default port is busy.
 
 Open [the local demo](http://127.0.0.1:52843/) and press Ctrl+C in Terminal to stop it. The [CI workflow](./.github/workflows/simulator.yml) runs the SQLite tests on pull requests targeting main and pushes to main.
 
