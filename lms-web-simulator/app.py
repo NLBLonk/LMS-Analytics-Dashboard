@@ -396,6 +396,16 @@ def quality_action(action):
         return ok(quality.impute(db, number(request.json.get("seed", 42), 0, 2**32 - 1), apply))
 
 
+def csv_cell(value):
+    """Keep text literal when spreadsheet readers trim leading whitespace."""
+    if isinstance(value, str) and (
+        value.startswith(("\t", "\r", "\n"))
+        or value.lstrip().startswith(("=", "+", "-", "@", "＝", "＋", "－", "＠"))
+    ):
+        return "'" + value
+    return value
+
+
 @app.get("/api/logs")
 def logs():
     sql = "SELECT * FROM NhatKyMoPhong WHERE 1=1"
@@ -450,12 +460,7 @@ def logs():
                 ]
             )
             for row in db.run(sql, args):
-                w.writerow(
-                    [
-                        "'" + s if isinstance(s, str) and s.startswith(("=", "+", "-", "@")) else s
-                        for s in row
-                    ]
-                )
+                w.writerow([csv_cell(value) for value in row])
             return Response(
                 "\ufeff" + out.getvalue(),
                 mimetype="text/csv",
