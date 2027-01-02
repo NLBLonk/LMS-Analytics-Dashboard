@@ -11,6 +11,8 @@
 
 </div>
 
+[![LMS simulator tests](https://github.com/NLBLonk/LMS-Analytics-Dashboard/actions/workflows/simulator.yml/badge.svg?branch=main)](https://github.com/NLBLonk/LMS-Analytics-Dashboard/actions/workflows/simulator.yml)
+
 ## Explore the reports
 
 Both [Power BI](./dashboards/LMS-PowerBI.pbix) and [Tableau](./dashboards/LMS-Tableau.twbx) cover eight areas of LMS activity. Start with the system overview, then use the instructor, student and course section pages to examine individual records.
@@ -25,6 +27,17 @@ Both [Power BI](./dashboards/LMS-PowerBI.pbix) and [Tableau](./dashboards/LMS-Ta
 | 06 · Giảng viên | Instructor activity |
 | 07 · Sinh viên | Student activity and results |
 | 08 · Lớp học phần | Enrollment and performance by course section |
+
+### Check a report update
+
+Before sharing reports or screenshots, follow the [data handling checklist](./docs/data-handling.md). From the repository root, run the following after installing the simulator dependencies.
+
+```bash
+cd lms-web-simulator
+.venv/bin/python -m pytest -q tests/test_reports.py
+```
+
+On Windows, use `.venv\Scripts\python.exe -m pytest -q tests/test_reports.py` from the same directory. The tests verify archive integrity and the names and order of all eight pages in each workbook. Open both reports in their desktop apps to check filters, refresh connections and visual results.
 
 ## Data flow
 
