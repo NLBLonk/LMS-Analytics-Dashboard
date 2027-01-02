@@ -15,6 +15,8 @@
 
 ## Explore the reports
 
+[Read the eight-page dashboard guide](./docs/dashboard-guide.md) for indicator examples, interpretation tips and a worked example.
+
 Both [Power BI](./dashboards/LMS-PowerBI.pbix) and [Tableau](./dashboards/LMS-Tableau.twbx) cover eight areas of LMS activity. Start with the system overview, then use the instructor, student and course section pages to examine individual records.
 
 | Page | Analysis |
@@ -104,11 +106,9 @@ to configure and run the simulation environment.
 | Phạm Thái Ngọc Duy | [@Ngocduy1310](https://github.com/Ngocduy1310) |
 | Cil Ha Ly Gơs | — |
 
-## Acknowledgments
+## Dashboard development
 
-Special thanks to [Phạm Thái Ngọc Duy](https://github.com/Ngocduy1310)
-for his valuable contributions and collaboration
-throughout the development of this project.
+[Phạm Thái Ngọc Duy (PTND)](https://github.com/Ngocduy1310) and [Nguyễn Lê Bảo Long](https://github.com/NLBLonk) built the Power BI and Tableau dashboards together. Duy handled most of the dashboard development.
 
 ## Academic Information
 
